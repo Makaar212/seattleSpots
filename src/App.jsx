@@ -14,7 +14,7 @@ function App() {
           </form>
 
           <nav className="navigation">
-            <NavLink to="/">
+            <NavLink to="/" className="link">
               <h2 className="homePage">Home</h2>
             </NavLink>
             <h2 className="createNewPost">Create New Post</h2>

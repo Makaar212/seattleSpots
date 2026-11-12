@@ -1,9 +1,10 @@
 .header {
   display: flex;
   justify-content: space-around;
-  background-color: aquamarine;
+  background-color: #1f3a4d;
 
   border-radius: 12px;
+  color: #ffffff;
 }
 
 .navigation {
@@ -15,8 +16,11 @@
 .createNewPost {
   margin: 20px;
   margin-right: 0px;
+  color: white;
 }
-
+.link {
+  text-decoration: none;
+}
 .search {
   display: flex;
   align-items: center;
@@ -31,7 +35,7 @@
 }
 
 body {
-  background-color: lightgrey;
+  background-color: #eef1f4;
   font-family: "Courier New", Courier, monospace;
 }
 
