@@ -10,7 +10,7 @@ function App() {
         <header className="header">
           <h1 className="title">Seattle Spots!</h1>
           <form className="search">
-            <input className="search input"></input>
+            <input className="search input" placeholder="Search"></input>
           </form>
 
           <nav className="navigation">

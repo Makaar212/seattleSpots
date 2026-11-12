@@ -22,4 +22,19 @@
   align-items: center;
 }
 
-.
+.search.input {
+  width: 200px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid black;
+  font-size: 18px;
+}
+
+body {
+  background-color: lightgrey;
+  font-family: "Courier New", Courier, monospace;
+}
+
+input::placeholder {
+  font-family: "Courier New", Courier, monospace;
+}
