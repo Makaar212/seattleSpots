@@ -18,7 +18,7 @@ const CreatePost = () => {
             type="text"
             placeholder="Image Url (Optional)"
           ></input>
-          <button>Create Post</button>
+          <button className="submitPost">Create Post</button>
         </form>
       </div>
     </div>
