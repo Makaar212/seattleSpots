@@ -1,4 +1,4 @@
-const CreateAPost = () => {
+const CreatePost = () => {
   return (
     <div>
       <div className="createPostContainer">
@@ -13,4 +13,4 @@ const CreateAPost = () => {
   );
 };
 
-export default CreateAPost;
+export default CreatePost;
