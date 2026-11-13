@@ -60,3 +60,25 @@ input::placeholder {
 .postContainer {
   border: 1px solid black;
 }
+
+/* Create a post page*/
+.createPostContainer {
+  padding: 40px;
+  background-color: white;
+  height: 400px;
+  width: 340px;
+  justify-self: center;
+  margin-top: 120px;
+  border-radius: 12px;
+}
+
+input {
+  border-radius: 4px;
+  border: thin solid grey;
+}
+
+.createPostForm {
+  display: flex;
+  flex-flow: column nowrap;
+  gap: 20px;
+}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Routes, Route, NavLink } from "react-router-dom";
 import Home from "./pages/Home";
 import "./App.css";
-import CreateAPost from "./pages/CreateAPost";
+import CreatePost from "./pages/CreatePost";
 
 function App() {
   return (
@@ -27,7 +27,7 @@ function App() {
         <main className="mainContent">
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/create-post" element={<CreateAPost />} />
+            <Route path="/create-post" element={<CreatePost />} />
           </Routes>
         </main>
       </div>
