@@ -1,3 +1,19 @@
+/* Globals */
+input {
+  border-radius: 4px;
+  border: thin solid grey;
+}
+
+body {
+  background-color: #eef1f4;
+  font-family: "Courier New", Courier, monospace;
+}
+
+input::placeholder {
+  font-family: "Courier New", Courier, monospace;
+}
+
+/* App.jsx*/
 .header {
   display: flex;
   justify-content: space-around;
@@ -35,15 +51,6 @@
   font-size: 18px;
 }
 
-body {
-  background-color: #eef1f4;
-  font-family: "Courier New", Courier, monospace;
-}
-
-input::placeholder {
-  font-family: "Courier New", Courier, monospace;
-}
-
 /* Home Page */
 
 .filters {
@@ -71,12 +78,20 @@ input::placeholder {
   margin-top: 120px;
   border-radius: 12px;
 }
-
-input {
-  border-radius: 4px;
-  border: thin solid grey;
+.createTitle,
+.createImageUrl {
+  height: 24px;
+  font-size: 20px;
 }
 
+.content {
+  height: 240px;
+  font-size: 14px;
+  resize: none;
+}
+.createImageUrl {
+  font-size: 14px;
+}
 .createPostForm {
   display: flex;
   flex-flow: column nowrap;

@@ -3,9 +3,21 @@ const CreatePost = () => {
     <div>
       <div className="createPostContainer">
         <form className="createPostForm">
-          <input className="createTitle" type="text"></input>
-          <input className="content" type="text"></input>
-          <input className="createImageUrl" type="text"></input>
+          <input
+            className="createTitle"
+            type="text"
+            placeholder="Title"
+          ></input>
+          <textarea
+            className="content"
+            type="text"
+            placeholder="Content"
+          ></textarea>
+          <input
+            className="createImageUrl"
+            type="text"
+            placeholder="Image Url (Optional)"
+          ></input>
           <button>Create Post</button>
         </form>
       </div>
