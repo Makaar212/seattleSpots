@@ -10,6 +10,7 @@
 .navigation {
   display: flex;
   justify-content: space-between;
+  align-items: center;
 }
 
 .homePage,
@@ -41,4 +42,21 @@ body {
 
 input::placeholder {
   font-family: "Courier New", Courier, monospace;
+}
+
+/* Home Page */
+
+.filters {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.filterButtons {
+  width: 120px;
+  border-radius: 7px;
+  height: 30px;
+}
+.postContainer {
+  border: 1px solid black;
 }
