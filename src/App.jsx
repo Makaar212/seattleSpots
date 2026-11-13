@@ -9,17 +9,20 @@ function App() {
     <>
       <div className="app">
         <header className="header">
-          <h1 className="title">Seattle Spots!</h1>
+          <NavLink to="/" className="link">
+            <h1 className="title">Seattle Spots!</h1>
+          </NavLink>
+
           <form className="search">
             <input className="search input" placeholder="Search"></input>
           </form>
 
           <nav className="navigation">
             <NavLink to="/" className="link">
-              <h2 className="homePage">Home</h2>
+              <p className="homeNav">Home</p>
             </NavLink>
             <NavLink to="/create-post" className="link">
-              <h2 className="createNewPost">Create New Post</h2>
+              <p className="createNav">Create New Post</p>
             </NavLink>
           </nav>
         </header>

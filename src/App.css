@@ -29,14 +29,16 @@ input::placeholder {
   align-items: center;
 }
 
-.homePage,
-.createNewPost {
+.homeNav,
+.createNav {
   margin: 20px;
   margin-right: 0px;
-  color: white;
+  font-weight: bold;
+  font-size: 20px;
 }
 .link {
   text-decoration: none;
+  color: white;
 }
 .search {
   display: flex;
