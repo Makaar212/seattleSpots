@@ -11,7 +11,7 @@
 }
 
 body {
-  background-color: #eef1f4;
+  background-color: var(--bg);
   font-family: "Courier New", Courier, monospace;
 }
 

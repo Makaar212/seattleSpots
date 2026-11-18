@@ -2,10 +2,10 @@
 .header {
   display: flex;
   justify-content: space-around;
-  background-color: #1f3a4d;
+  background-color: var(--header);
 
   border-radius: 12px;
-  color: #ffffff;
+  color: var(--surface);
 }
 
 .navigation {
@@ -23,7 +23,7 @@
 }
 .link {
   text-decoration: none;
-  color: white;
+  color: var(--surface);
 }
 .search {
   display: flex;
