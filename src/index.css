@@ -9,3 +9,8 @@
   --border: #c9d1d9;
   --danger: #b42318;
 }
+
+body {
+  background-color: #eef1f4;
+  font-family: "Courier New", Courier, monospace;
+}

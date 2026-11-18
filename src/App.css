@@ -4,11 +4,6 @@ input {
   border: thin solid grey;
 }
 
-body {
-  background-color: #eef1f4;
-  font-family: "Courier New", Courier, monospace;
-}
-
 input::placeholder {
   font-family: "Courier New", Courier, monospace;
 }
