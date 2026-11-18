@@ -42,6 +42,9 @@ const PostDetail = () => {
       {post.description && (
         <p className="detailDescription">{post.description}</p>
       )}
+      {post.imageurl && (
+        <img className="detailImage" src={post.imageurl} alt={post.title} />
+      )}
     </div>
   );
 };
