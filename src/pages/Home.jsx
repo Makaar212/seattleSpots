@@ -32,7 +32,12 @@ const Home = () => {
         >
           Newest
         </button>
-        <button className="filterButtons">Most Popular</button>
+        <button
+          className="filterButtons"
+          onClick={() => setSortBy("upvotes")}
+        >
+          Most Popular
+        </button>
       </div>
 
       <div className="postContainer">
