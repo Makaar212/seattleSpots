@@ -73,6 +73,9 @@ const PostDetail = () => {
 
       <section className="commentsSection">
         <h3 className="commentsHeading">Comments</h3>
+        {comments.length === 0 && (
+          <p className="noComments">No comments yet.</p>
+        )}
         <ul className="commentList">
           {comments.map((comment) => (
             <li key={comment.id} className="comment">
