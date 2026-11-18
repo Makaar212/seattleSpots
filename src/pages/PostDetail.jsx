@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { supabase } from "../client";
 
 const PostDetail = () => {
@@ -23,6 +23,15 @@ const PostDetail = () => {
 
   if (loading) {
     return <p className="feedMessage">Loading post...</p>;
+  }
+
+  if (!post) {
+    return (
+      <div className="feedMessage">
+        <p>This post doesn't exist or was deleted.</p>
+        <Link to="/">Back to home</Link>
+      </div>
+    );
   }
 
   return <div className="postDetail"></div>;
