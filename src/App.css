@@ -69,6 +69,8 @@
 }
 
 .postCard {
+  display: block;
+  text-decoration: none;
   background-color: var(--surface);
   border: 1px solid var(--border);
   padding: 16px 20px;
