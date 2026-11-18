@@ -164,3 +164,13 @@
   color: var(--danger);
   font-size: 14px;
 }
+
+/* Post detail page */
+.postDetail {
+  max-width: 720px;
+  margin: 32px auto;
+  padding: 28px 32px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
