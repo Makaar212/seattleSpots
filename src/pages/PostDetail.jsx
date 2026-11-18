@@ -7,6 +7,7 @@ const PostDetail = () => {
   const { id } = useParams();
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [comments, setComments] = useState([]);
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -20,6 +21,18 @@ const PostDetail = () => {
     };
 
     fetchPost();
+  }, [id]);
+
+  useEffect(() => {
+    const fetchComments = async () => {
+      const { data } = await supabase
+        .from("comments")
+        .select()
+        .eq("post_id", id);
+      setComments(data ?? []);
+    };
+
+    fetchComments();
   }, [id]);
 
   const handleUpvote = async () => {
