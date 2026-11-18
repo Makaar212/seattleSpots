@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { supabase } from "../client";
+import timeAgo from "../utils/timeAgo";
 
 const PostDetail = () => {
   const { id } = useParams();
@@ -36,6 +37,7 @@ const PostDetail = () => {
 
   return (
     <div className="postDetail">
+      <p className="detailTime">Posted {timeAgo(post.created_at)}</p>
       <h2 className="detailTitle">{post.title}</h2>
     </div>
   );
