@@ -84,6 +84,19 @@ const PostDetail = () => {
             </li>
           ))}
         </ul>
+
+        <form className="commentForm">
+          <label htmlFor="comment" className="visuallyHidden">
+            Leave a comment
+          </label>
+          <input
+            id="comment"
+            className="commentInput"
+            type="text"
+            placeholder="Leave a comment..."
+          />
+          <button className="commentSubmit">Post</button>
+        </form>
       </section>
     </div>
   );
