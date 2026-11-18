@@ -9,7 +9,7 @@ const CreatePost = () => {
             placeholder="Title"
           ></input>
           <textarea
-            className="content"
+            className="createContent"
             placeholder="Content"
           ></textarea>
           <input
