@@ -12,13 +12,13 @@ const Home = () => {
       const { data } = await supabase
         .from("posts")
         .select()
-        .order("created_at", { ascending: false });
+        .order(sortBy, { ascending: false, nullsFirst: false });
       setPosts(data ?? []);
       setLoading(false);
     };
 
     fetchPosts();
-  }, []);
+  }, [sortBy]);
 
   return (
     <div className="mainContainer">
