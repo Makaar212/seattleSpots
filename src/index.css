@@ -34,3 +34,9 @@ input {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
