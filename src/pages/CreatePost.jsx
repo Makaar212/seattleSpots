@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { supabase } from "../client";
 
 const CreatePost = () => {
   const [title, setTitle] = useState("");
@@ -7,6 +8,13 @@ const CreatePost = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    await supabase.from("posts").insert({
+      title,
+      description,
+      imageurl: imageUrl,
+      upvotes: 0,
+    });
   };
 
   return (
