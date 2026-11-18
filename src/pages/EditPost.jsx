@@ -27,6 +27,11 @@ const EditPost = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    await supabase
+      .from("posts")
+      .update({ title, description, imageurl: imageUrl })
+      .eq("id", id);
   };
 
   return (
