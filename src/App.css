@@ -59,7 +59,7 @@
 .createPostContainer {
   padding: 40px;
   background-color: var(--surface);
-  width: 340px;
+  max-width: 340px;
   justify-self: center;
   margin-top: 120px;
   border-radius: 12px;
