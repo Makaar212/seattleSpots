@@ -64,6 +64,12 @@
   border-radius: 12px;
 }
 
+.postCardTitle {
+  margin: 8px 0;
+  font-size: 22px;
+  color: var(--text);
+}
+
 /* Create a post page*/
 .createPostContainer {
   padding: 40px;
