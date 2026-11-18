@@ -19,7 +19,19 @@ const EditPost = () => {
     fetchPost();
   }, [id]);
 
-  return <div className="createPostContainer"></div>;
+  return (
+    <div className="createPostContainer">
+      <form>
+        <label htmlFor="title">Title</label>
+        <input id="title" type="text" placeholder="Title" required />
+        <label htmlFor="content">Content</label>
+        <textarea id="content" placeholder="Content"></textarea>
+        <label htmlFor="imageUrl">Image Url</label>
+        <input id="imageUrl" type="url" placeholder="Image Url (Optional)" />
+        <button>Save Changes</button>
+      </form>
+    </div>
+  );
 };
 
 export default EditPost;
