@@ -6,17 +6,23 @@ const CreatePost = () => {
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
+    setError("");
 
-    await supabase.from("posts").insert({
+    const { error } = await supabase.from("posts").insert({
       title,
       description,
       imageurl: imageUrl,
       upvotes: 0,
     });
+
+    if (error) {
+      setError("Something went wrong saving your post. Try again.");
+    }
 
     setSaving(false);
   };
@@ -58,6 +64,7 @@ const CreatePost = () => {
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
           ></input>
+          {error && <p className="createError">{error}</p>}
           <button className="submitPost" disabled={saving}>
             {saving ? "Saving..." : "Create Post"}
           </button>
