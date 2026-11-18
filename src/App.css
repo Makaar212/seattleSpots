@@ -234,3 +234,24 @@
 .upvoteButton:active {
   transform: scale(0.95);
 }
+
+/* Comments */
+.commentsSection {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.commentsHeading {
+  margin: 0 0 12px;
+}
+
+.commentList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.noComments {
+  color: var(--muted);
+}
