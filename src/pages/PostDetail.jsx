@@ -28,7 +28,8 @@ const PostDetail = () => {
       const { data } = await supabase
         .from("comments")
         .select()
-        .eq("post_id", id);
+        .eq("post_id", id)
+        .order("created_at", { ascending: true });
       setComments(data ?? []);
     };
 
