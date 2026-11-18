@@ -94,6 +94,7 @@ const PostDetail = () => {
       <Link to={`/edit/${post.id}`} className="editLink">
         Edit
       </Link>
+      <button className="deleteButton">Delete</button>
 
       <section className="commentsSection">
         <h3 className="commentsHeading">Comments</h3>
