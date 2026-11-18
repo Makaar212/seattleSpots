@@ -4,7 +4,9 @@ import { supabase } from "../client";
 
 const EditPost = () => {
   const { id } = useParams();
-  const [post, setPost] = useState(null);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -13,7 +15,11 @@ const EditPost = () => {
         .select()
         .eq("id", id)
         .maybeSingle();
-      setPost(data);
+      if (data) {
+        setTitle(data.title ?? "");
+        setDescription(data.description ?? "");
+        setImageUrl(data.imageurl ?? "");
+      }
     };
 
     fetchPost();
@@ -23,11 +29,29 @@ const EditPost = () => {
     <div className="createPostContainer">
       <form>
         <label htmlFor="title">Title</label>
-        <input id="title" type="text" placeholder="Title" required />
+        <input
+          id="title"
+          type="text"
+          placeholder="Title"
+          required
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
         <label htmlFor="content">Content</label>
-        <textarea id="content" placeholder="Content"></textarea>
+        <textarea
+          id="content"
+          placeholder="Content"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        ></textarea>
         <label htmlFor="imageUrl">Image Url</label>
-        <input id="imageUrl" type="url" placeholder="Image Url (Optional)" />
+        <input
+          id="imageUrl"
+          type="url"
+          placeholder="Image Url (Optional)"
+          value={imageUrl}
+          onChange={(e) => setImageUrl(e.target.value)}
+        />
         <button>Save Changes</button>
       </form>
     </div>
