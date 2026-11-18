@@ -91,6 +91,10 @@ const PostDetail = () => {
         <p className="detailUpvotes">{post.upvotes ?? 0} upvotes</p>
       </div>
 
+      <Link to={`/edit/${post.id}`} className="editLink">
+        Edit
+      </Link>
+
       <section className="commentsSection">
         <h3 className="commentsHeading">Comments</h3>
         {comments.length === 0 && (
