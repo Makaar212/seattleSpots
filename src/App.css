@@ -255,3 +255,15 @@
 .noComments {
   color: var(--muted);
 }
+
+.comment {
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  background-color: var(--bg);
+  border-radius: 8px;
+}
+
+.commentText {
+  margin: 0;
+  white-space: pre-wrap;
+}
