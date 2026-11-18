@@ -17,7 +17,7 @@ function App() {
             <h1 className="title">Seattle Spots!</h1>
           </NavLink>
 
-          <form className="search">
+          <form className="search" onSubmit={(e) => e.preventDefault()}>
             <input
               className="search input"
               placeholder="Search"
