@@ -180,3 +180,9 @@
   font-size: 30px;
   color: var(--text);
 }
+
+.detailTime {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
