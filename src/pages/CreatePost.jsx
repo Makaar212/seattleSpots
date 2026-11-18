@@ -11,6 +11,7 @@ const CreatePost = () => {
             className="createTitle"
             type="text"
             placeholder="Title"
+            required
           ></input>
           <label htmlFor="content" className="createLabel">
             Content
