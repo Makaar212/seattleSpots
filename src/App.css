@@ -58,7 +58,7 @@
 /* Create a post page*/
 .createPostContainer {
   padding: 40px;
-  background-color: white;
+  background-color: var(--surface);
   height: 400px;
   width: 340px;
   justify-self: center;
@@ -89,7 +89,7 @@
   width: 150px;
   height: 45px;
   border-radius: 12px;
-  background-color: #2c6e8f;
-  color: white;
+  background-color: var(--accent);
+  color: var(--surface);
   font-size: 18px;
 }
