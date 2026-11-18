@@ -312,3 +312,17 @@
   gap: 10px;
   margin-top: 20px;
 }
+
+.editLink {
+  padding: 8px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.editLink:hover {
+  background-color: var(--accent);
+  color: var(--surface);
+}
