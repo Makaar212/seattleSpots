@@ -60,8 +60,7 @@
   padding: 40px;
   background-color: var(--surface);
   max-width: 340px;
-  justify-self: center;
-  margin-top: 120px;
+  margin: 120px auto 0;
   border-radius: 12px;
 }
 .createTitle,
