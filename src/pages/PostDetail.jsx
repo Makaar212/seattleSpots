@@ -101,10 +101,14 @@ const PostDetail = () => {
         <p className="detailUpvotes">{post.upvotes ?? 0} upvotes</p>
       </div>
 
-      <Link to={`/edit/${post.id}`} className="editLink">
-        Edit
-      </Link>
-      <button className="deleteButton" onClick={handleDelete}>Delete</button>
+      <div className="postActions">
+        <Link to={`/edit/${post.id}`} className="editLink">
+          Edit
+        </Link>
+        <button className="deleteButton" onClick={handleDelete}>
+          Delete
+        </button>
+      </div>
 
       <section className="commentsSection">
         <h3 className="commentsHeading">Comments</h3>

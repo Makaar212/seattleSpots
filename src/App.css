@@ -305,3 +305,10 @@
 .commentSubmit:hover {
   background-color: var(--accent-dark);
 }
+
+/* Edit and delete */
+.postActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
