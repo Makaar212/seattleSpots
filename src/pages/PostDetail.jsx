@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { supabase } from "../client";
 import timeAgo from "../utils/timeAgo";
 
 const PostDetail = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [comments, setComments] = useState([]);
@@ -69,6 +70,7 @@ const PostDetail = () => {
     }
 
     await supabase.from("posts").delete().eq("id", id);
+    navigate("/");
   };
 
   if (loading) {
