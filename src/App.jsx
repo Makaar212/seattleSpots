@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Routes, Route, NavLink } from "react-router-dom";
+import { Routes, Route, NavLink } from "react-router";
 import Home from "./pages/Home";
 import "./App.css";
 import CreatePost from "./pages/CreatePost";
