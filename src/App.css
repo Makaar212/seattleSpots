@@ -186,3 +186,11 @@
   font-size: 14px;
   color: var(--muted);
 }
+
+.detailDescription {
+  margin: 0 0 20px;
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: var(--text);
+}
