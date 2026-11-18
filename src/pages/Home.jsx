@@ -3,6 +3,7 @@ import { supabase } from "../client";
 
 const Home = () => {
   const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -11,6 +12,7 @@ const Home = () => {
         .select()
         .order("created_at", { ascending: false });
       setPosts(data ?? []);
+      setLoading(false);
     };
 
     fetchPosts();
