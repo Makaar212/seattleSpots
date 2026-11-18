@@ -27,32 +27,41 @@ const EditPost = () => {
 
   return (
     <div className="createPostContainer">
-      <form>
-        <label htmlFor="title">Title</label>
+      <form className="createPostForm">
+        <label htmlFor="title" className="createLabel">
+          Title
+        </label>
         <input
           id="title"
+          className="createTitle"
           type="text"
           placeholder="Title"
           required
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
-        <label htmlFor="content">Content</label>
+        <label htmlFor="content" className="createLabel">
+          Content
+        </label>
         <textarea
           id="content"
+          className="createContent"
           placeholder="Content"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         ></textarea>
-        <label htmlFor="imageUrl">Image Url</label>
+        <label htmlFor="imageUrl" className="createLabel">
+          Image Url
+        </label>
         <input
           id="imageUrl"
+          className="createImageUrl"
           type="url"
           placeholder="Image Url (Optional)"
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         />
-        <button>Save Changes</button>
+        <button className="submitPost">Save Changes</button>
       </form>
     </div>
   );
