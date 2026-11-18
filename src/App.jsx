@@ -3,6 +3,7 @@ import Home from "./pages/Home";
 import "./App.css";
 import CreatePost from "./pages/CreatePost";
 import PostDetail from "./pages/PostDetail";
+import EditPost from "./pages/EditPost";
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/create-post" element={<CreatePost />} />
             <Route path="/post/:id" element={<PostDetail />} />
+            <Route path="/edit/:id" element={<EditPost />} />
           </Routes>
         </main>
       </div>
