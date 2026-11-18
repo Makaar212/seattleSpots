@@ -25,6 +25,10 @@
   text-decoration: none;
   color: var(--surface);
 }
+.navigation .link.active p {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
 .search {
   display: flex;
   align-items: center;
