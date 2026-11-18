@@ -26,7 +26,12 @@ const Home = () => {
         <p>
           <strong>Order By: </strong>
         </p>
-        <button className="filterButtons">Newest</button>
+        <button
+          className="filterButtons"
+          onClick={() => setSortBy("created_at")}
+        >
+          Newest
+        </button>
         <button className="filterButtons">Most Popular</button>
       </div>
 
