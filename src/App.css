@@ -225,3 +225,8 @@
   font-weight: bold;
   cursor: pointer;
 }
+
+.upvoteButton:hover {
+  background-color: var(--accent);
+  color: var(--surface);
+}
