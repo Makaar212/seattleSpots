@@ -70,6 +70,13 @@
   color: var(--text);
 }
 
+.postCardTime,
+.postCardMeta {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
 /* Create a post page*/
 .createPostContainer {
   padding: 40px;
