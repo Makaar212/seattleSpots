@@ -20,7 +20,9 @@ const Home = ({ search }) => {
     fetchPosts();
   }, [sortBy]);
 
-  const filteredPosts = posts.filter((post) => post.title.includes(search));
+  const filteredPosts = posts.filter((post) =>
+    post.title.toLowerCase().includes(search.toLowerCase()),
+  );
 
   return (
     <div className="mainContainer">
