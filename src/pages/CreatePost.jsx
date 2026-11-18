@@ -20,7 +20,11 @@ const CreatePost = () => {
             className="createContent"
             placeholder="Content"
           ></textarea>
+          <label htmlFor="imageUrl" className="createLabel">
+            Image Url
+          </label>
           <input
+            id="imageUrl"
             className="createImageUrl"
             type="text"
             placeholder="Image Url (Optional)"
