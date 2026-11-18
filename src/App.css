@@ -44,6 +44,12 @@
   display: flex;
   gap: 12px;
   align-items: center;
+  flex-wrap: wrap;
+  margin: 24px 0 16px;
+}
+
+.filters p {
+  margin: 0;
 }
 
 .filterButtons {
