@@ -22,8 +22,11 @@ const PostDetail = () => {
     fetchPost();
   }, [id]);
 
-  const handleUpvote = () => {
-    setPost({ ...post, upvotes: (post.upvotes ?? 0) + 1 });
+  const handleUpvote = async () => {
+    const newUpvotes = (post.upvotes ?? 0) + 1;
+    setPost({ ...post, upvotes: newUpvotes });
+
+    await supabase.from("posts").update({ upvotes: newUpvotes }).eq("id", id);
   };
 
   if (loading) {
