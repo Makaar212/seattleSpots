@@ -5,6 +5,7 @@ import "./App.css";
 import CreatePost from "./pages/CreatePost";
 import PostDetail from "./pages/PostDetail";
 import EditPost from "./pages/EditPost";
+import NotFound from "./pages/NotFound";
 
 function App() {
   const [search, setSearch] = useState("");
@@ -42,6 +43,7 @@ function App() {
             <Route path="/create-post" element={<CreatePost />} />
             <Route path="/post/:id" element={<PostDetail />} />
             <Route path="/edit/:id" element={<EditPost />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
       </div>
