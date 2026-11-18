@@ -57,6 +57,11 @@
   gap: 16px;
 }
 
+.postCard {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
 /* Create a post page*/
 .createPostContainer {
   padding: 40px;
