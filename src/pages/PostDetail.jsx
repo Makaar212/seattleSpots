@@ -47,6 +47,10 @@ const PostDetail = () => {
   const handleCommentSubmit = async (e) => {
     e.preventDefault();
 
+    if (!commentText.trim()) {
+      return;
+    }
+
     const { data } = await supabase
       .from("comments")
       .insert({ post_id: id, text: commentText })
