@@ -38,7 +38,7 @@ function App() {
 
         <main className="mainContent">
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Home search={search} />} />
             <Route path="/create-post" element={<CreatePost />} />
             <Route path="/post/:id" element={<PostDetail />} />
             <Route path="/edit/:id" element={<EditPost />} />

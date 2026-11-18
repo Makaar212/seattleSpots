@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../client";
 import PostCard from "../components/PostCard";
 
-const Home = () => {
+const Home = ({ search }) => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sortBy, setSortBy] = useState("created_at");
