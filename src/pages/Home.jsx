@@ -27,13 +27,15 @@ const Home = () => {
           <strong>Order By: </strong>
         </p>
         <button
-          className="filterButtons"
+          className={`filterButtons ${sortBy === "created_at" ? "active" : ""}`}
+          aria-pressed={sortBy === "created_at"}
           onClick={() => setSortBy("created_at")}
         >
           Newest
         </button>
         <button
-          className="filterButtons"
+          className={`filterButtons ${sortBy === "upvotes" ? "active" : ""}`}
+          aria-pressed={sortBy === "upvotes"}
           onClick={() => setSortBy("upvotes")}
         >
           Most Popular
