@@ -20,6 +20,8 @@ const Home = ({ search }) => {
     fetchPosts();
   }, [sortBy]);
 
+  const filteredPosts = posts.filter((post) => post.title.includes(search));
+
   return (
     <div className="mainContainer">
       <div className="filters">
@@ -47,7 +49,7 @@ const Home = ({ search }) => {
         {!loading && posts.length === 0 && (
           <p className="feedMessage">No posts yet. Be the first to share a spot!</p>
         )}
-        {posts.map((post) => (
+        {filteredPosts.map((post) => (
           <PostCard key={post.id} post={post} />
         ))}
       </div>
