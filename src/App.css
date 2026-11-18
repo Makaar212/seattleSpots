@@ -84,6 +84,13 @@
   border: 1px solid var(--border);
   padding: 16px 20px;
   border-radius: 12px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.postCard:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(31, 58, 77, 0.12);
+  transform: translateY(-2px);
 }
 
 .postCardTitle {
