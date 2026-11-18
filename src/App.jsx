@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Routes, Route, NavLink } from "react-router";
 import Home from "./pages/Home";
 import "./App.css";
@@ -6,6 +7,8 @@ import PostDetail from "./pages/PostDetail";
 import EditPost from "./pages/EditPost";
 
 function App() {
+  const [search, setSearch] = useState("");
+
   return (
     <>
       <div className="app">
