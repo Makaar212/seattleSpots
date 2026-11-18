@@ -12,7 +12,11 @@ const CreatePost = () => {
             type="text"
             placeholder="Title"
           ></input>
+          <label htmlFor="content" className="createLabel">
+            Content
+          </label>
           <textarea
+            id="content"
             className="createContent"
             placeholder="Content"
           ></textarea>
