@@ -55,6 +55,7 @@ const PostDetail = () => {
 
     if (data) {
       setComments([...comments, data]);
+      setCommentText("");
     }
   };
 
