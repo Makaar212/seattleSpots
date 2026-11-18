@@ -5,9 +5,11 @@ const CreatePost = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaving(true);
 
     await supabase.from("posts").insert({
       title,
@@ -15,6 +17,8 @@ const CreatePost = () => {
       imageurl: imageUrl,
       upvotes: 0,
     });
+
+    setSaving(false);
   };
 
   return (
@@ -54,7 +58,9 @@ const CreatePost = () => {
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
           ></input>
-          <button className="submitPost">Create Post</button>
+          <button className="submitPost" disabled={saving}>
+            {saving ? "Saving..." : "Create Post"}
+          </button>
         </form>
       </div>
     </div>
