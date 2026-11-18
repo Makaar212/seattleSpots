@@ -28,7 +28,9 @@ const Home = () => {
         <button className="filterButtons">Most Popular</button>
       </div>
 
-      <div className="postContainer"></div>
+      <div className="postContainer">
+        {loading && <p className="feedMessage">Loading posts...</p>}
+      </div>
     </div>
   );
 };
