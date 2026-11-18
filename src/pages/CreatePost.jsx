@@ -1,4 +1,8 @@
+import { useState } from "react";
+
 const CreatePost = () => {
+  const [title, setTitle] = useState("");
+
   return (
     <div>
       <div className="createPostContainer">
@@ -12,6 +16,8 @@ const CreatePost = () => {
             type="text"
             placeholder="Title"
             required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
           ></input>
           <label htmlFor="content" className="createLabel">
             Content
