@@ -65,7 +65,7 @@
 }
 .createTitle,
 .createImageUrl {
-  height: 24px;
+  padding: 6px 8px;
   font-size: 20px;
 }
 
