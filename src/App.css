@@ -291,3 +291,17 @@
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(44, 110, 143, 0.25);
 }
+
+.commentSubmit {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--accent);
+  color: var(--surface);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.commentSubmit:hover {
+  background-color: var(--accent-dark);
+}
