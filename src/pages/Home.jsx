@@ -31,6 +31,9 @@ const Home = () => {
 
       <div className="postContainer">
         {loading && <p className="feedMessage">Loading posts...</p>}
+        {!loading && posts.length === 0 && (
+          <p className="feedMessage">No posts yet. Be the first to share a spot!</p>
+        )}
         {posts.map((post) => (
           <PostCard key={post.id} post={post} />
         ))}
