@@ -3,7 +3,11 @@ const CreatePost = () => {
     <div>
       <div className="createPostContainer">
         <form className="createPostForm">
+          <label htmlFor="title" className="createLabel">
+            Title
+          </label>
           <input
+            id="title"
             className="createTitle"
             type="text"
             placeholder="Title"
