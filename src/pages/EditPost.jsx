@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { supabase } from "../client";
 
 const EditPost = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -32,6 +33,8 @@ const EditPost = () => {
       .from("posts")
       .update({ title, description, imageurl: imageUrl })
       .eq("id", id);
+
+    navigate(`/post/${id}`);
   };
 
   return (
