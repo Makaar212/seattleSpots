@@ -77,6 +77,7 @@ const PostDetail = () => {
           {comments.map((comment) => (
             <li key={comment.id} className="comment">
               <p className="commentText">{comment.text}</p>
+              <p className="commentTime">{timeAgo(comment.created_at)}</p>
             </li>
           ))}
         </ul>
