@@ -8,6 +8,7 @@ const PostDetail = () => {
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [comments, setComments] = useState([]);
+  const [commentText, setCommentText] = useState("");
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -94,6 +95,8 @@ const PostDetail = () => {
             className="commentInput"
             type="text"
             placeholder="Leave a comment..."
+            value={commentText}
+            onChange={(e) => setCommentText(e.target.value)}
           />
           <button className="commentSubmit">Post</button>
         </form>
