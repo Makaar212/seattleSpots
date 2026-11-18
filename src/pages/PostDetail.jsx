@@ -39,6 +39,9 @@ const PostDetail = () => {
     <div className="postDetail">
       <p className="detailTime">Posted {timeAgo(post.created_at)}</p>
       <h2 className="detailTitle">{post.title}</h2>
+      {post.description && (
+        <p className="detailDescription">{post.description}</p>
+      )}
     </div>
   );
 };
