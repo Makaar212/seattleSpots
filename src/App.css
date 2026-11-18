@@ -326,3 +326,18 @@
   background-color: var(--accent);
   color: var(--surface);
 }
+
+.deleteButton {
+  padding: 8px 18px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--danger);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.deleteButton:hover {
+  background-color: var(--danger);
+  color: var(--surface);
+}
