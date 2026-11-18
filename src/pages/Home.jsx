@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../client";
+import PostCard from "../components/PostCard";
 
 const Home = () => {
   const [posts, setPosts] = useState([]);
@@ -30,6 +31,9 @@ const Home = () => {
 
       <div className="postContainer">
         {loading && <p className="feedMessage">Loading posts...</p>}
+        {posts.map((post) => (
+          <PostCard key={post.id} post={post} />
+        ))}
       </div>
     </div>
   );
