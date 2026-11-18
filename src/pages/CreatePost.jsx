@@ -2,6 +2,7 @@ import { useState } from "react";
 
 const CreatePost = () => {
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
 
   return (
     <div>
@@ -26,6 +27,8 @@ const CreatePost = () => {
             id="content"
             className="createContent"
             placeholder="Content"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
           ></textarea>
           <label htmlFor="imageUrl" className="createLabel">
             Image Url
