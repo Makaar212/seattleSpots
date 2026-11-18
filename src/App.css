@@ -230,3 +230,7 @@
   background-color: var(--accent);
   color: var(--surface);
 }
+
+.upvoteButton:active {
+  transform: scale(0.95);
+}
