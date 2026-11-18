@@ -51,6 +51,9 @@ const Home = ({ search }) => {
         {!loading && posts.length === 0 && (
           <p className="feedMessage">No posts yet. Be the first to share a spot!</p>
         )}
+        {!loading && posts.length > 0 && filteredPosts.length === 0 && (
+          <p className="feedMessage">No posts match "{search}".</p>
+        )}
         {filteredPosts.map((post) => (
           <PostCard key={post.id} post={post} />
         ))}
