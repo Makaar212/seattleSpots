@@ -45,7 +45,10 @@ const PostDetail = () => {
       {post.imageurl && (
         <img className="detailImage" src={post.imageurl} alt={post.title} />
       )}
-      <p className="detailUpvotes">{post.upvotes ?? 0} upvotes</p>
+      <div className="upvoteRow">
+        <button className="upvoteButton">▲ Upvote</button>
+        <p className="detailUpvotes">{post.upvotes ?? 0} upvotes</p>
+      </div>
     </div>
   );
 };
