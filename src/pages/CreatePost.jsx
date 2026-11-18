@@ -5,10 +5,14 @@ const CreatePost = () => {
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+  };
+
   return (
     <div>
       <div className="createPostContainer">
-        <form className="createPostForm">
+        <form className="createPostForm" onSubmit={handleSubmit}>
           <label htmlFor="title" className="createLabel">
             Title
           </label>
