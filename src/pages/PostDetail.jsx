@@ -44,6 +44,10 @@ const PostDetail = () => {
     await supabase.from("posts").update({ upvotes: newUpvotes }).eq("id", id);
   };
 
+  const handleCommentSubmit = async (e) => {
+    e.preventDefault();
+  };
+
   if (loading) {
     return <p className="feedMessage">Loading post...</p>;
   }
@@ -86,7 +90,7 @@ const PostDetail = () => {
           ))}
         </ul>
 
-        <form className="commentForm">
+        <form className="commentForm" onSubmit={handleCommentSubmit}>
           <label htmlFor="comment" className="visuallyHidden">
             Leave a comment
           </label>
