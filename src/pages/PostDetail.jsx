@@ -34,7 +34,11 @@ const PostDetail = () => {
     );
   }
 
-  return <div className="postDetail"></div>;
+  return (
+    <div className="postDetail">
+      <h2 className="detailTitle">{post.title}</h2>
+    </div>
+  );
 };
 
 export default PostDetail;
