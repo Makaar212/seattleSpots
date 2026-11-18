@@ -93,3 +93,10 @@
   color: var(--surface);
   font-size: 18px;
 }
+
+.createLabel {
+  margin-bottom: -12px;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--text);
+}
