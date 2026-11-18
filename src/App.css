@@ -174,3 +174,9 @@
   border: 1px solid var(--border);
   border-radius: 12px;
 }
+
+.detailTitle {
+  margin: 8px 0 16px;
+  font-size: 30px;
+  color: var(--text);
+}
