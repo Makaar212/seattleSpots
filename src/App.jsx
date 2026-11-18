@@ -18,7 +18,12 @@ function App() {
           </NavLink>
 
           <form className="search">
-            <input className="search input" placeholder="Search"></input>
+            <input
+              className="search input"
+              placeholder="Search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            ></input>
           </form>
 
           <nav className="navigation">
