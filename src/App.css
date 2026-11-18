@@ -93,6 +93,12 @@
   gap: 16px;
 }
 
+.feedMessage {
+  margin: 40px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
 /* Create a post page*/
 .createPostContainer {
   padding: 40px;
