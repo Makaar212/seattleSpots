@@ -273,3 +273,21 @@
   font-size: 12px;
   color: var(--muted);
 }
+
+.commentForm {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.commentInput {
+  flex: 1;
+  padding: 8px 10px;
+  font-size: 15px;
+}
+
+.commentInput:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(44, 110, 143, 0.25);
+}
