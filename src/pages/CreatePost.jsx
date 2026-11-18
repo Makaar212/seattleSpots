@@ -3,6 +3,7 @@ import { useState } from "react";
 const CreatePost = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
 
   return (
     <div>
@@ -38,6 +39,8 @@ const CreatePost = () => {
             className="createImageUrl"
             type="url"
             placeholder="Image Url (Optional)"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
           ></input>
           <button className="submitPost">Create Post</button>
         </form>
