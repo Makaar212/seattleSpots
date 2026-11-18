@@ -63,6 +63,12 @@ const PostDetail = () => {
     }
   };
 
+  const handleDelete = async () => {
+    if (!window.confirm("Are you sure you want to delete this post?")) {
+      return;
+    }
+  };
+
   if (loading) {
     return <p className="feedMessage">Loading post...</p>;
   }
@@ -94,7 +100,7 @@ const PostDetail = () => {
       <Link to={`/edit/${post.id}`} className="editLink">
         Edit
       </Link>
-      <button className="deleteButton">Delete</button>
+      <button className="deleteButton" onClick={handleDelete}>Delete</button>
 
       <section className="commentsSection">
         <h3 className="commentsHeading">Comments</h3>
