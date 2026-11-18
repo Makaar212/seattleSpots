@@ -25,7 +25,3 @@ input {
   border-radius: 4px;
   border: thin solid grey;
 }
-
-input::placeholder {
-  font-family: "Courier New", Courier, monospace;
-}
