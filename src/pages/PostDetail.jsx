@@ -67,6 +67,8 @@ const PostDetail = () => {
     if (!window.confirm("Are you sure you want to delete this post?")) {
       return;
     }
+
+    await supabase.from("posts").delete().eq("id", id);
   };
 
   if (loading) {
