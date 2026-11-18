@@ -10,7 +10,6 @@ const CreatePost = () => {
           ></input>
           <textarea
             className="content"
-            type="text"
             placeholder="Content"
           ></textarea>
           <input
