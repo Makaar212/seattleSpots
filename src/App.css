@@ -203,3 +203,25 @@
   border-radius: 8px;
   object-fit: cover;
 }
+
+.upvoteRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.detailUpvotes {
+  margin: 0;
+  color: var(--muted);
+}
+
+.upvoteButton {
+  padding: 8px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
