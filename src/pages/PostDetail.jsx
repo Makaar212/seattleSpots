@@ -56,6 +56,10 @@ const PostDetail = () => {
         <button className="upvoteButton" onClick={handleUpvote}>▲ Upvote</button>
         <p className="detailUpvotes">{post.upvotes ?? 0} upvotes</p>
       </div>
+
+      <section className="commentsSection">
+        <h3 className="commentsHeading">Comments</h3>
+      </section>
     </div>
   );
 };
