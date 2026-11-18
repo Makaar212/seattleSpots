@@ -73,6 +73,13 @@ const PostDetail = () => {
 
       <section className="commentsSection">
         <h3 className="commentsHeading">Comments</h3>
+        <ul className="commentList">
+          {comments.map((comment) => (
+            <li key={comment.id} className="comment">
+              <p className="commentText">{comment.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );
