@@ -382,4 +382,18 @@
   .createNav {
     margin: 12px;
   }
+
+  .postContainer {
+    gap: 12px;
+  }
+
+  .postCard {
+    padding: 14px 16px;
+  }
+
+  .postDetail,
+  .createPostContainer {
+    margin-top: 20px;
+    padding: 20px;
+  }
 }
