@@ -5,6 +5,7 @@ import { supabase } from "../client";
 const PostDetail = () => {
   const { id } = useParams();
   const [post, setPost] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -14,10 +15,15 @@ const PostDetail = () => {
         .eq("id", id)
         .maybeSingle();
       setPost(data);
+      setLoading(false);
     };
 
     fetchPost();
   }, [id]);
+
+  if (loading) {
+    return <p className="feedMessage">Loading post...</p>;
+  }
 
   return <div className="postDetail"></div>;
 };
