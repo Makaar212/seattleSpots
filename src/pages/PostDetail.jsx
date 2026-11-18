@@ -22,6 +22,10 @@ const PostDetail = () => {
     fetchPost();
   }, [id]);
 
+  const handleUpvote = () => {
+    setPost({ ...post, upvotes: (post.upvotes ?? 0) + 1 });
+  };
+
   if (loading) {
     return <p className="feedMessage">Loading post...</p>;
   }
@@ -46,7 +50,7 @@ const PostDetail = () => {
         <img className="detailImage" src={post.imageurl} alt={post.title} />
       )}
       <div className="upvoteRow">
-        <button className="upvoteButton">▲ Upvote</button>
+        <button className="upvoteButton" onClick={handleUpvote}>▲ Upvote</button>
         <p className="detailUpvotes">{post.upvotes ?? 0} upvotes</p>
       </div>
     </div>
