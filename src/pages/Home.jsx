@@ -1,7 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "../client";
 
 const Home = () => {
   const [posts, setPosts] = useState([]);
+
+  useEffect(() => {
+    const fetchPosts = async () => {
+      const { data } = await supabase.from("posts").select();
+      setPosts(data ?? []);
+    };
+
+    fetchPosts();
+  }, []);
 
   return (
     <div className="mainContainer">
