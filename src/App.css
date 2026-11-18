@@ -74,6 +74,13 @@
   font-size: 14px;
   resize: none;
 }
+.createTitle:focus,
+.createContent:focus,
+.createImageUrl:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(44, 110, 143, 0.25);
+}
 .createPostForm {
   display: flex;
   flex-flow: column nowrap;
