@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { supabase } from "../client";
 
 const CreatePost = () => {
+  const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -22,9 +24,11 @@ const CreatePost = () => {
 
     if (error) {
       setError("Something went wrong saving your post. Try again.");
+      setSaving(false);
+      return;
     }
 
-    setSaving(false);
+    navigate("/");
   };
 
   return (
