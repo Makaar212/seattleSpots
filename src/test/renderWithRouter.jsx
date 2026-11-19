@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import NoticeProvider from "../components/NoticeProvider";
 
 // Shows the current path so tests can assert where a page navigated to.
 const LocationDisplay = () => {
@@ -14,11 +15,13 @@ export const renderWithRouter = (
 ) => {
   return render(
     <MemoryRouter initialEntries={[route]}>
-      <Routes>
-        <Route path={path} element={element} />
-        <Route path="*" element={null} />
-      </Routes>
-      <LocationDisplay />
+      <NoticeProvider>
+        <Routes>
+          <Route path={path} element={element} />
+          <Route path="*" element={null} />
+        </Routes>
+        <LocationDisplay />
+      </NoticeProvider>
     </MemoryRouter>,
   );
 };

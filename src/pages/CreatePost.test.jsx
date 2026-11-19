@@ -64,6 +64,7 @@ describe("CreatePost", () => {
         upvotes: 0,
       },
     ]);
+    expect(screen.getByRole("status")).toHaveTextContent("Post created!");
   });
 
   it("works with only a title", async () => {
@@ -121,5 +122,6 @@ describe("CreatePost", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("/create-post");
     expect(screen.getByRole("button", { name: "Create Post" })).toBeEnabled();
     expect(screen.getByLabelText("Title")).toHaveValue("Kerry Park");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });

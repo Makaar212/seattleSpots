@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { supabase } from "../client";
+import { useNotice } from "../notice/NoticeContext";
 
 const CreatePost = () => {
   const navigate = useNavigate();
+  const { showNotice } = useNotice();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -28,6 +30,7 @@ const CreatePost = () => {
       return;
     }
 
+    showNotice("Post created!");
     navigate("/");
   };
 

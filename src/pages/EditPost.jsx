@@ -1,41 +1,100 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { supabase } from "../client";
+import { useNotice } from "../notice/NoticeContext";
 
 const EditPost = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { showNotice } = useNotice();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [notFound, setNotFound] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
+    // Without this, a slower duplicate request could reset the form after the user starts typing
+    let ignore = false;
+
     const fetchPost = async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("posts")
         .select()
         .eq("id", id)
         .maybeSingle();
+      if (ignore) return;
+
+      setLoadError(Boolean(error));
+      setNotFound(!error && !data);
       if (data) {
         setTitle(data.title ?? "");
         setDescription(data.description ?? "");
         setImageUrl(data.imageurl ?? "");
       }
+      setLoading(false);
     };
 
     fetchPost();
-  }, [id]);
+    return () => {
+      ignore = true;
+    };
+  }, [id, reloadKey]);
+
+  const retry = () => {
+    setLoading(true);
+    setLoadError(false);
+    setReloadKey((key) => key + 1);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaving(true);
+    setError("");
 
-    await supabase
+    const { data, error } = await supabase
       .from("posts")
       .update({ title, description, imageurl: imageUrl })
-      .eq("id", id);
+      .eq("id", id)
+      .select();
 
+    if (error || !data?.length) {
+      setError("Something went wrong saving your changes. Try again.");
+      setSaving(false);
+      return;
+    }
+
+    showNotice("Changes saved.");
     navigate(`/post/${id}`);
   };
+
+  if (loading) {
+    return <p className="feedMessage">Loading post...</p>;
+  }
+
+  if (loadError) {
+    return (
+      <div className="feedMessage" role="alert">
+        <p>Couldn't load this post. Check your connection and try again.</p>
+        <button className="retryButton" onClick={retry}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div className="feedMessage">
+        <p>This post doesn't exist or was deleted.</p>
+        <Link to="/">Back to home</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="createPostContainer">
@@ -73,7 +132,10 @@ const EditPost = () => {
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         />
-        <button className="submitPost">Save Changes</button>
+        {error && <p className="createError">{error}</p>}
+        <button className="submitPost" disabled={saving}>
+          {saving ? "Saving..." : "Save Changes"}
+        </button>
       </form>
     </div>
   );

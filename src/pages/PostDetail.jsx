@@ -1,48 +1,85 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { supabase } from "../client";
+import { useNotice } from "../notice/NoticeContext";
 import timeAgo from "../utils/timeAgo";
 
 const PostDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { showNotice } = useNotice();
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [comments, setComments] = useState([]);
+  const [commentsError, setCommentsError] = useState(false);
   const [commentText, setCommentText] = useState("");
+  const [postingComment, setPostingComment] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    // Ignore responses from an older request so they can't overwrite newer state
+    let ignore = false;
+
     const fetchPost = async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("posts")
         .select()
         .eq("id", id)
         .maybeSingle();
-      setPost(data);
+      if (ignore) return;
+      setLoadError(Boolean(error));
+      setPost(error ? null : data);
       setLoading(false);
     };
 
     fetchPost();
-  }, [id]);
+    return () => {
+      ignore = true;
+    };
+  }, [id, reloadKey]);
 
   useEffect(() => {
+    let ignore = false;
+
     const fetchComments = async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("comments")
         .select()
         .eq("post_id", id)
         .order("created_at", { ascending: true });
-      setComments(data ?? []);
+      if (ignore) return;
+      setCommentsError(Boolean(error));
+      setComments(error ? [] : (data ?? []));
     };
 
     fetchComments();
-  }, [id]);
+    return () => {
+      ignore = true;
+    };
+  }, [id, reloadKey]);
+
+  const retry = () => {
+    setLoading(true);
+    setLoadError(false);
+    setReloadKey((key) => key + 1);
+  };
 
   const handleUpvote = async () => {
     const newUpvotes = (post.upvotes ?? 0) + 1;
-    setPost({ ...post, upvotes: newUpvotes });
+    setPost((current) => ({ ...current, upvotes: (current.upvotes ?? 0) + 1 }));
 
-    await supabase.from("posts").update({ upvotes: newUpvotes }).eq("id", id);
+    const { data, error } = await supabase
+      .from("posts")
+      .update({ upvotes: newUpvotes })
+      .eq("id", id)
+      .select();
+
+    if (error || !data?.length) {
+      setPost((current) => ({ ...current, upvotes: (current.upvotes ?? 1) - 1 }));
+      showNotice("Couldn't save your upvote. Try again.", "error");
+    }
   };
 
   const handleCommentSubmit = async (e) => {
@@ -52,16 +89,21 @@ const PostDetail = () => {
       return;
     }
 
-    const { data } = await supabase
+    setPostingComment(true);
+    const { data, error } = await supabase
       .from("comments")
       .insert({ post_id: id, text: commentText })
       .select()
       .single();
+    setPostingComment(false);
 
-    if (data) {
-      setComments([...comments, data]);
-      setCommentText("");
+    if (error || !data) {
+      showNotice("Couldn't post your comment. Try again.", "error");
+      return;
     }
+
+    setComments((current) => [...current, data]);
+    setCommentText("");
   };
 
   const handleDelete = async () => {
@@ -69,12 +111,36 @@ const PostDetail = () => {
       return;
     }
 
-    await supabase.from("posts").delete().eq("id", id);
+    setDeleting(true);
+    const { data, error } = await supabase
+      .from("posts")
+      .delete()
+      .eq("id", id)
+      .select();
+
+    if (error || !data?.length) {
+      setDeleting(false);
+      showNotice("Couldn't delete this post. Try again.", "error");
+      return;
+    }
+
+    showNotice("Post deleted.");
     navigate("/");
   };
 
   if (loading) {
     return <p className="feedMessage">Loading post...</p>;
+  }
+
+  if (loadError) {
+    return (
+      <div className="feedMessage" role="alert">
+        <p>Couldn't load this post. Check your connection and try again.</p>
+        <button className="retryButton" onClick={retry}>
+          Try again
+        </button>
+      </div>
+    );
   }
 
   if (!post) {
@@ -105,14 +171,23 @@ const PostDetail = () => {
         <Link to={`/edit/${post.id}`} className="editLink">
           Edit
         </Link>
-        <button className="deleteButton" onClick={handleDelete}>
-          Delete
+        <button
+          className="deleteButton"
+          onClick={handleDelete}
+          disabled={deleting}
+        >
+          {deleting ? "Deleting..." : "Delete"}
         </button>
       </div>
 
       <section className="commentsSection">
         <h3 className="commentsHeading">Comments</h3>
-        {comments.length === 0 && (
+        {commentsError && (
+          <p className="noComments" role="alert">
+            Couldn't load comments.
+          </p>
+        )}
+        {!commentsError && comments.length === 0 && (
           <p className="noComments">No comments yet.</p>
         )}
         <ul className="commentList">
@@ -136,7 +211,9 @@ const PostDetail = () => {
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
           />
-          <button className="commentSubmit">Post</button>
+          <button className="commentSubmit" disabled={postingComment}>
+            {postingComment ? "Posting..." : "Post"}
+          </button>
         </form>
       </section>
     </div>

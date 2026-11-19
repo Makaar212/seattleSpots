@@ -6,12 +6,13 @@ import CreatePost from "./pages/CreatePost";
 import PostDetail from "./pages/PostDetail";
 import EditPost from "./pages/EditPost";
 import NotFound from "./pages/NotFound";
+import NoticeProvider from "./components/NoticeProvider";
 
 function App() {
   const [search, setSearch] = useState("");
 
   return (
-    <>
+    <NoticeProvider>
       <div className="app">
         <header className="header">
           <NavLink to="/" className="link">
@@ -47,7 +48,7 @@ function App() {
           </Routes>
         </main>
       </div>
-    </>
+    </NoticeProvider>
   );
 }
 

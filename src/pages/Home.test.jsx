@@ -138,4 +138,49 @@ describe("Home", () => {
       screen.queryByText("No posts yet. Be the first to share a spot!"),
     ).not.toBeInTheDocument();
   });
+
+  it("shows an error with a retry button if posts fail to load", async () => {
+    const user = userEvent.setup();
+    let attempts = 0;
+    supabaseMock.setHandler(() =>
+      ++attempts === 1
+        ? { data: null, error: { message: "network error" } }
+        : { data: posts, error: null },
+    );
+    renderWithRouter(<Home search="" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Couldn't load posts. Check your connection and try again.",
+    );
+    expect(
+      screen.queryByText("No posts yet. Be the first to share a spot!"),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByText("Ramen Danbo")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("ignores a slow older response after the sort changes", async () => {
+    const user = userEvent.setup();
+    const resolvers = [];
+    supabaseMock.setHandler(
+      () => new Promise((resolve) => resolvers.push(resolve)),
+    );
+    renderWithRouter(<Home search="" />);
+
+    // Newest is still loading when the user switches to Most Popular
+    await user.click(screen.getByRole("button", { name: "Most Popular" }));
+    await waitFor(() => expect(resolvers).toHaveLength(2));
+
+    // The popular response arrives first, then the stale newest one
+    resolvers[1]({ data: [posts[1]], error: null });
+    expect(await screen.findByText("Discovery Park")).toBeInTheDocument();
+    resolvers[0]({ data: [posts[0]], error: null });
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByText("Discovery Park")).toBeInTheDocument();
+    expect(screen.queryByText("Ramen Danbo")).not.toBeInTheDocument();
+  });
 });

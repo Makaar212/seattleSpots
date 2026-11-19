@@ -24,25 +24,26 @@ const baseComments = [
 ];
 
 // Routes each query to a response based on table and operation.
+const ok = (data) => ({ data, error: null });
+const fail = (message = "network error") => ({ data: null, error: { message } });
+
 const setup = ({
   post = basePost,
   comments = baseComments,
-  onInsertComment = (row) => ({
-    data: { id: 99, created_at: now, ...row },
-    error: null,
-  }),
+  onFetchPost = () => ok(post),
+  onFetchComments = () => ok(comments),
+  onUpdatePost = (changes) => ok([{ ...post, ...changes }]),
+  onDeletePost = () => ok([post]),
+  onInsertComment = (row) => ok({ id: 99, created_at: now, ...row }),
 } = {}) => {
   supabaseMock.setHandler((table, ops) => {
-    if (table === "posts" && hasOp(ops, "select")) {
-      return { data: post, error: null };
-    }
-    if (table === "comments" && hasOp(ops, "insert")) {
-      return onInsertComment(ops.find(([m]) => m === "insert")[1]);
-    }
-    if (table === "comments" && hasOp(ops, "select")) {
-      return { data: comments, error: null };
-    }
-    return { data: null, error: null };
+    const arg = (method) => ops.find(([m]) => m === method)?.[1];
+    if (table === "posts" && hasOp(ops, "update")) return onUpdatePost(arg("update"));
+    if (table === "posts" && hasOp(ops, "delete")) return onDeletePost();
+    if (table === "posts" && hasOp(ops, "select")) return onFetchPost();
+    if (table === "comments" && hasOp(ops, "insert")) return onInsertComment(arg("insert"));
+    if (table === "comments" && hasOp(ops, "select")) return onFetchComments();
+    return ok(null);
   });
 
   return renderWithRouter(<PostDetail />, {
@@ -79,6 +80,31 @@ describe("PostDetail", () => {
         "href",
         "/",
       );
+    });
+  });
+
+  describe("load errors", () => {
+    it("shows an error with a retry button if the post fails to load", async () => {
+      const user = userEvent.setup();
+      let attempts = 0;
+      setup({
+        onFetchPost: () => (++attempts === 1 ? fail() : ok(basePost)),
+      });
+
+      expect(
+        await screen.findByText(
+          "Couldn't load this post. Check your connection and try again.",
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText("This post doesn't exist or was deleted."),
+      ).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Try again" }));
+
+      expect(
+        await screen.findByRole("heading", { name: "Ramen Danbo" }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -158,6 +184,30 @@ describe("PostDetail", () => {
 
       expect(screen.getByText("1 upvotes")).toBeInTheDocument();
     });
+    it("rolls back and shows an error if the upvote fails to save", async () => {
+      const user = userEvent.setup();
+      setup({ onUpdatePost: () => fail() });
+      await screen.findByText("3 upvotes");
+
+      await user.click(screen.getByRole("button", { name: "▲ Upvote" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Couldn't save your upvote. Try again.",
+      );
+      expect(screen.getByText("3 upvotes")).toBeInTheDocument();
+    });
+
+    it("treats an update that changed no rows as a failure", async () => {
+      const user = userEvent.setup();
+      // This is what Supabase returns when row-level security blocks the update
+      setup({ onUpdatePost: () => ok([]) });
+      await screen.findByText("3 upvotes");
+
+      await user.click(screen.getByRole("button", { name: "▲ Upvote" }));
+
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      expect(screen.getByText("3 upvotes")).toBeInTheDocument();
+    });
   });
 
   describe("comments", () => {
@@ -212,22 +262,46 @@ describe("PostDetail", () => {
       expect(supabaseMock.callsFor("comments", "insert")).toHaveLength(0);
     });
 
-    it("keeps the text if the comment fails to save", async () => {
+    it("shows an error and keeps the text if the comment fails to save", async () => {
       const user = userEvent.setup();
-      setup({
-        onInsertComment: () => ({ data: null, error: { message: "nope" } }),
-      });
+      setup({ onInsertComment: () => fail() });
       await screen.findByText("So good");
 
       const input = screen.getByLabelText("Leave a comment");
       await user.type(input, "Lost comment");
       await user.click(screen.getByRole("button", { name: "Post" }));
 
-      await waitFor(() =>
-        expect(supabaseMock.callsFor("comments", "insert")).toHaveLength(1),
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Couldn't post your comment. Try again.",
       );
       expect(input).toHaveValue("Lost comment");
       expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    });
+
+    it("disables the Post button while the comment is saving", async () => {
+      const user = userEvent.setup();
+      let finish;
+      setup({
+        onInsertComment: () => new Promise((resolve) => (finish = resolve)),
+      });
+      await screen.findByText("So good");
+
+      await user.type(screen.getByLabelText("Leave a comment"), "Hi");
+      await user.click(screen.getByRole("button", { name: "Post" }));
+
+      expect(screen.getByRole("button", { name: "Posting..." })).toBeDisabled();
+      finish(ok({ id: 50, post_id: 7, text: "Hi", created_at: now }));
+      expect(await screen.findByText("Hi")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Post" })).toBeEnabled();
+    });
+
+    it("shows a message when comments fail to load", async () => {
+      setup({ onFetchComments: () => fail() });
+
+      expect(await screen.findByText("Couldn't load comments.")).toBeInTheDocument();
+      expect(screen.queryByText("No comments yet.")).not.toBeInTheDocument();
+      // The post itself still shows
+      expect(screen.getByRole("heading", { name: "Ramen Danbo" })).toBeInTheDocument();
     });
   });
 
@@ -258,6 +332,50 @@ describe("PostDetail", () => {
       );
       const [del] = supabaseMock.callsFor("posts", "delete");
       expect(opArgs(del, "eq")).toEqual(["id", "7"]);
+      expect(screen.getByRole("status")).toHaveTextContent("Post deleted.");
+    });
+
+    it("shows an error and stays on the post if the delete fails", async () => {
+      const user = userEvent.setup();
+      vi.spyOn(window, "confirm").mockReturnValue(true);
+      setup({ onDeletePost: () => fail() });
+      await screen.findByText("Ramen Danbo");
+
+      await user.click(screen.getByRole("button", { name: "Delete" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Couldn't delete this post. Try again.",
+      );
+      expect(screen.getByTestId("location")).toHaveTextContent("/post/7");
+      expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+    });
+
+    it("treats a delete that removed no rows as a failure", async () => {
+      const user = userEvent.setup();
+      vi.spyOn(window, "confirm").mockReturnValue(true);
+      setup({ onDeletePost: () => ok([]) });
+      await screen.findByText("Ramen Danbo");
+
+      await user.click(screen.getByRole("button", { name: "Delete" }));
+
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      expect(screen.getByTestId("location")).toHaveTextContent("/post/7");
+    });
+
+    it("disables the button while deleting", async () => {
+      const user = userEvent.setup();
+      vi.spyOn(window, "confirm").mockReturnValue(true);
+      let finish;
+      setup({ onDeletePost: () => new Promise((resolve) => (finish = resolve)) });
+      await screen.findByText("Ramen Danbo");
+
+      await user.click(screen.getByRole("button", { name: "Delete" }));
+
+      expect(screen.getByRole("button", { name: "Deleting..." })).toBeDisabled();
+      finish(ok([basePost]));
+      await waitFor(() =>
+        expect(screen.getByTestId("location")).toHaveTextContent(/^\/$/),
+      );
     });
   });
 });
