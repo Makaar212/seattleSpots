@@ -24,3 +24,8 @@ dist-ssr
 *.sln
 *.sw?
 plan.md
+
+# Test output
+test-results
+playwright-report
+coverage

@@ -1,0 +1,34 @@
+# Commands
+- Install: npm install
+- Dev server: npm run dev
+- Unit tests: npm test (one file: npx vitest run src/pages/Home.test.jsx)
+- E2E tests: npm run test:e2e (Playwright, real Supabase, starts its own dev server on :5174)
+- Before calling anything done: npm run check (lint + build + unit tests).
+  A Stop hook in .claude/settings.json enforces this.
+- Before a feature is merged: npm run check:all (adds e2e)
+
+# Testing rules
+- Every feature ships with tests: unit tests for components/logic and an e2e test for each user flow.
+  A feature isn't done until npm run check:all is green.
+- Unit tests mock Supabase with src/test/supabaseMock.js:
+  vi.mock("../client", () => import("../test/supabaseMock")) then supabaseMock.setHandler(...).
+- Pages that navigate are rendered with src/test/renderWithRouter.jsx; assert on the "location" test id.
+- E2E tests hit the real database. Every post they create must use uniqueTitle() from e2e/helpers.js
+  so cleanupTestPosts() removes it.
+
+# Supabase
+- Client is src/client.js and reads VITE_SUPABASE_URL / VITE_SUPABASE_KEY from .env (see .env.example).
+- Only the publishable key is ever used in the frontend. Never add a service-role key to the app or the repo.
+- Schema changes (tables, columns, RLS policies, functions) can't be run with the publishable key. Write them
+  as the next numbered SQL file in supabase/migrations/ and ask the user to run it in the Supabase SQL editor.
+- Column is `imageurl` (lowercase) in the posts table; state in components is `imageUrl`.
+- Deleting a post cascades to its comments at the database level.
+
+# Conventions
+- Styles live in src/App.css (component styles) and src/index.css (globals + color variables in :root).
+  Use the color variables, not hex values.
+- Supabase errors must be surfaced to the user, not ignored.
+
+# Git
+- Never add Claude/AI attribution to commits or PRs.
+- One feature per feat/<name> branch; feature-sized commits. Commit style is in plan.md.

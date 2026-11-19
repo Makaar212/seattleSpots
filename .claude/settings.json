@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && npm run check --silent >/tmp/readit-check.log 2>&1 || { tail -40 /tmp/readit-check.log 1>&2; exit 2; }"
+          }
+        ]
+      }
+    ]
+  }
+}
