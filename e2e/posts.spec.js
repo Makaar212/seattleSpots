@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { cleanupTestPosts, seedPost, uniqueTitle } from "./helpers";
+import {
+  cleanupTestPosts,
+  seedPost,
+  seedUpvotes,
+  signIn,
+  uniqueTitle,
+} from "./helpers";
 
 test.beforeAll(cleanupTestPosts);
 test.afterAll(cleanupTestPosts);
@@ -11,7 +17,7 @@ test("full post lifecycle: create, view, upvote, comment, edit, delete", async (
   const edited = `${title} edited`;
 
   // Create
-  await page.goto("/");
+  await signIn(page);
   await page.getByRole("link", { name: "Create New Post" }).click();
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("Content").fill("Line one\nLine two");
@@ -82,37 +88,45 @@ test("full post lifecycle: create, view, upvote, comment, edit, delete", async (
 });
 
 test("feed can be sorted by upvotes and searched by title", async ({ page }) => {
-  const low = await seedPost({ title: uniqueTitle("aaa-low"), upvotes: 1 });
-  const high = await seedPost({ title: uniqueTitle("zzz-high"), upvotes: 999999 });
+  // high is created first, so it's older but has more votes
+  const high = await seedPost({ title: uniqueTitle("zzz-high") });
+  const low = await seedPost({ title: uniqueTitle("aaa-low") });
+  await seedUpvotes(high.id, 3);
 
   await page.goto("/");
   await expect(page.getByRole("link", { name: new RegExp(low.title) })).toBeVisible();
 
-  // Newest first: the high-vote post was created second, so it comes first
+  // Newest first: low was created last, so it comes before high
   const titles = () => page.locator(".postCardTitle").allTextContents();
   let order = await titles();
-  expect(order.indexOf(high.title)).toBeLessThan(order.indexOf(low.title));
+  expect(order.indexOf(low.title)).toBeLessThan(order.indexOf(high.title));
 
-  // Most popular puts the 999999-vote post at the very top
+  // Most popular flips them
   await page.getByRole("button", { name: "Most Popular" }).click();
-  await expect(page.locator(".postCardTitle").first()).toHaveText(high.title);
+  await expect
+    .poll(async () => {
+      const sorted = await titles();
+      return sorted.indexOf(high.title) < sorted.indexOf(low.title);
+    })
+    .toBe(true);
   await expect(
     page.getByRole("button", { name: "Most Popular" }),
   ).toHaveAttribute("aria-pressed", "true");
 
   // Search is case-insensitive and filters the feed
-  await page.getByPlaceholder("Search").fill("AAA-LOW");
+  await page.getByLabel("Search posts").fill("AAA-LOW");
   await expect(page.getByRole("link", { name: new RegExp(low.title) })).toBeVisible();
   await expect(page.getByRole("link", { name: new RegExp(high.title) })).toHaveCount(0);
 
   // No match message
-  await page.getByPlaceholder("Search").fill("zz-nothing-matches-this-zz");
+  await page.getByLabel("Search posts").fill("zz-nothing-matches-this-zz");
   await expect(page.getByText('No posts match "zz-nothing-matches-this-zz".')).toBeVisible();
   order = await titles();
   expect(order).toHaveLength(0);
 });
 
 test("create form requires a title", async ({ page }) => {
+  await signIn(page);
   await page.goto("/create-post");
   await page.getByRole("button", { name: "Create Post" }).click();
 

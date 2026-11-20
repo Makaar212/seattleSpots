@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithRouter } from "../test/renderWithRouter";
-import { hasOp, opArgs, supabaseMock } from "../test/supabaseMock";
+import { hasOp, opArgs, supabaseMock, TEST_USER } from "../test/supabaseMock";
 import PostDetail from "./PostDetail";
 
 vi.mock("../client", () => import("../test/supabaseMock"));
@@ -16,6 +16,7 @@ const basePost = {
   imageurl: "https://example.com/ramen.jpg",
   upvotes: 3,
   created_at: now,
+  user_id: TEST_USER.id,
 };
 
 const baseComments = [
@@ -32,13 +33,14 @@ const setup = ({
   comments = baseComments,
   onFetchPost = () => ok(post),
   onFetchComments = () => ok(comments),
-  onUpdatePost = (changes) => ok([{ ...post, ...changes }]),
+  onUpvote = () => ok((post?.upvotes ?? 0) + 1),
   onDeletePost = () => ok([post]),
   onInsertComment = (row) => ok({ id: 99, created_at: now, ...row }),
+  user = TEST_USER,
 } = {}) => {
   supabaseMock.setHandler((table, ops) => {
     const arg = (method) => ops.find(([m]) => m === method)?.[1];
-    if (table === "posts" && hasOp(ops, "update")) return onUpdatePost(arg("update"));
+    if (table === "rpc:upvote_post") return onUpvote(arg("rpc"));
     if (table === "posts" && hasOp(ops, "delete")) return onDeletePost();
     if (table === "posts" && hasOp(ops, "select")) return onFetchPost();
     if (table === "comments" && hasOp(ops, "insert")) return onInsertComment(arg("insert"));
@@ -49,6 +51,7 @@ const setup = ({
   return renderWithRouter(<PostDetail />, {
     route: `/post/${post?.id ?? 404}`,
     path: "/post/:id",
+    user,
   });
 };
 
@@ -152,11 +155,12 @@ describe("PostDetail", () => {
 
       expect(screen.getByText("4 upvotes")).toBeInTheDocument();
       await waitFor(() =>
-        expect(supabaseMock.callsFor("posts", "update")).toHaveLength(1),
+        expect(supabaseMock.callsFor("rpc:upvote_post", "rpc")).toHaveLength(1),
       );
-      const [update] = supabaseMock.callsFor("posts", "update");
-      expect(opArgs(update, "update")).toEqual([{ upvotes: 4 }]);
-      expect(opArgs(update, "eq")).toEqual(["id", "7"]);
+      const [call] = supabaseMock.callsFor("rpc:upvote_post", "rpc");
+      expect(opArgs(call, "rpc")).toEqual([{ target_post_id: 7 }]);
+      // Never updates the post row directly
+      expect(supabaseMock.callsFor("posts", "update")).toHaveLength(0);
     });
 
     it("allows upvoting any number of times", async () => {
@@ -171,7 +175,7 @@ describe("PostDetail", () => {
 
       expect(screen.getByText("6 upvotes")).toBeInTheDocument();
       await waitFor(() =>
-        expect(supabaseMock.callsFor("posts", "update")).toHaveLength(3),
+        expect(supabaseMock.callsFor("rpc:upvote_post", "rpc")).toHaveLength(3),
       );
     });
 
@@ -186,7 +190,7 @@ describe("PostDetail", () => {
     });
     it("rolls back and shows an error if the upvote fails to save", async () => {
       const user = userEvent.setup();
-      setup({ onUpdatePost: () => fail() });
+      setup({ onUpvote: () => fail() });
       await screen.findByText("3 upvotes");
 
       await user.click(screen.getByRole("button", { name: "▲ Upvote" }));
@@ -197,10 +201,9 @@ describe("PostDetail", () => {
       expect(screen.getByText("3 upvotes")).toBeInTheDocument();
     });
 
-    it("treats an update that changed no rows as a failure", async () => {
+    it("treats a null result (post no longer exists) as a failure", async () => {
       const user = userEvent.setup();
-      // This is what Supabase returns when row-level security blocks the update
-      setup({ onUpdatePost: () => ok([]) });
+      setup({ onUpvote: () => ok(null) });
       await screen.findByText("3 upvotes");
 
       await user.click(screen.getByRole("button", { name: "▲ Upvote" }));
@@ -376,6 +379,66 @@ describe("PostDetail", () => {
       await waitFor(() =>
         expect(screen.getByTestId("location")).toHaveTextContent(/^\/$/),
       );
+    });
+  });
+
+  describe("who can do what", () => {
+    it("shows edit and delete only to the post's author", async () => {
+      setup();
+
+      expect(await screen.findByRole("link", { name: "Edit" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
+    });
+
+    it("hides edit and delete from other signed-in users", async () => {
+      setup({ user: { id: "someone-else", email: "other@example.com" } });
+      await screen.findByText("Ramen Danbo");
+
+      expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+      // They can still upvote and comment
+      expect(screen.getByRole("button", { name: "▲ Upvote" })).toBeInTheDocument();
+      expect(screen.getByLabelText("Leave a comment")).toBeInTheDocument();
+    });
+
+    it("hides edit and delete on posts that have no author", async () => {
+      setup({ post: { ...basePost, user_id: null } });
+      await screen.findByText("Ramen Danbo");
+
+      expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+    });
+
+    it("lets signed-out visitors read the post and comments", async () => {
+      setup({ user: null });
+
+      expect(await screen.findByRole("heading", { name: "Ramen Danbo" })).toBeInTheDocument();
+      expect(screen.getByText("So good")).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+    });
+
+    it("asks signed-out visitors to sign in to comment", async () => {
+      setup({ user: null });
+      await screen.findByText("So good");
+
+      expect(screen.queryByLabelText("Leave a comment")).not.toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+        "href",
+        "/sign-in",
+      );
+      expect(screen.getByText(/to leave a comment/)).toBeInTheDocument();
+    });
+
+    it("sends signed-out visitors to sign in when they upvote", async () => {
+      const user = userEvent.setup();
+      setup({ user: null });
+      await screen.findByText("3 upvotes");
+
+      await user.click(screen.getByRole("button", { name: "▲ Upvote" }));
+
+      expect(screen.getByTestId("location")).toHaveTextContent("/sign-in");
+      expect(supabaseMock.callsFor("rpc:upvote_post", "rpc")).toHaveLength(0);
     });
   });
 });

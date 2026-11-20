@@ -39,7 +39,7 @@ describe("CreatePost", () => {
     expect(supabaseMock.calls).toHaveLength(0);
   });
 
-  it("inserts the post with 0 upvotes and goes home", async () => {
+  it("inserts only the text fields and goes home", async () => {
     const user = userEvent.setup();
     supabaseMock.setHandler(() => ({ data: null, error: null }));
     renderCreate();
@@ -61,7 +61,6 @@ describe("CreatePost", () => {
         title: "Gas Works Park",
         description: "Best skyline view",
         imageurl: "https://example.com/gasworks.jpg",
-        upvotes: 0,
       },
     ]);
     expect(screen.getByRole("status")).toHaveTextContent("Post created!");

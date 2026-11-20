@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 import { loadEnv } from "vite";
 
-// Make VITE_SUPABASE_* from .env available to the tests' cleanup helpers.
-Object.assign(process.env, loadEnv("development", process.cwd(), "VITE_"));
+// Make VITE_SUPABASE_* and the E2E_USER_* test accounts from .env available to the tests.
+Object.assign(process.env, loadEnv("development", process.cwd(), ["VITE_", "E2E_"]));
 
 const PORT = 5174;
 

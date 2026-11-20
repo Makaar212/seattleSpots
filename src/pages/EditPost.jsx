@@ -2,17 +2,20 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { supabase } from "../client";
 import { useNotice } from "../notice/NoticeContext";
+import { useAuth } from "../auth/AuthContext";
 
 const EditPost = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { showNotice } = useNotice();
+  const { user, loading: authLoading } = useAuth();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [authorId, setAuthorId] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -32,6 +35,7 @@ const EditPost = () => {
       setLoadError(Boolean(error));
       setNotFound(!error && !data);
       if (data) {
+        setAuthorId(data.user_id ?? null);
         setTitle(data.title ?? "");
         setDescription(data.description ?? "");
         setImageUrl(data.imageurl ?? "");
@@ -72,7 +76,7 @@ const EditPost = () => {
     navigate(`/post/${id}`);
   };
 
-  if (loading) {
+  if (loading || authLoading) {
     return <p className="feedMessage">Loading post...</p>;
   }
 
@@ -92,6 +96,15 @@ const EditPost = () => {
       <div className="feedMessage">
         <p>This post doesn't exist or was deleted.</p>
         <Link to="/">Back to home</Link>
+      </div>
+    );
+  }
+
+  if (!user || user.id !== authorId) {
+    return (
+      <div className="feedMessage">
+        <p>You can only edit posts you created.</p>
+        <Link to={`/post/${id}`}>Back to the post</Link>
       </div>
     );
   }

@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { supabase } from "../client";
 import { useNotice } from "../notice/NoticeContext";
+import { useAuth } from "../auth/AuthContext";
 import timeAgo from "../utils/timeAgo";
 
 const PostDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { showNotice } = useNotice();
+  const { user } = useAuth();
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -67,16 +69,19 @@ const PostDetail = () => {
   };
 
   const handleUpvote = async () => {
-    const newUpvotes = (post.upvotes ?? 0) + 1;
+    if (!user) {
+      navigate("/sign-in", { state: { from: `/post/${id}` } });
+      return;
+    }
+
     setPost((current) => ({ ...current, upvotes: (current.upvotes ?? 0) + 1 }));
 
-    const { data, error } = await supabase
-      .from("posts")
-      .update({ upvotes: newUpvotes })
-      .eq("id", id)
-      .select();
+    // upvote_post can only add 1 and returns the new total (null if the post is gone)
+    const { data, error } = await supabase.rpc("upvote_post", {
+      target_post_id: Number(id),
+    });
 
-    if (error || !data?.length) {
+    if (error || data === null || data === undefined) {
       setPost((current) => ({ ...current, upvotes: (current.upvotes ?? 1) - 1 }));
       showNotice("Couldn't save your upvote. Try again.", "error");
     }
@@ -152,6 +157,8 @@ const PostDetail = () => {
     );
   }
 
+  const isAuthor = Boolean(user && post.user_id && user.id === post.user_id);
+
   return (
     <div className="postDetail">
       <p className="detailTime">Posted {timeAgo(post.created_at)}</p>
@@ -167,18 +174,20 @@ const PostDetail = () => {
         <p className="detailUpvotes">{post.upvotes ?? 0} upvotes</p>
       </div>
 
-      <div className="postActions">
-        <Link to={`/edit/${post.id}`} className="editLink">
-          Edit
-        </Link>
-        <button
-          className="deleteButton"
-          onClick={handleDelete}
-          disabled={deleting}
-        >
-          {deleting ? "Deleting..." : "Delete"}
-        </button>
-      </div>
+      {isAuthor && (
+        <div className="postActions">
+          <Link to={`/edit/${post.id}`} className="editLink">
+            Edit
+          </Link>
+          <button
+            className="deleteButton"
+            onClick={handleDelete}
+            disabled={deleting}
+          >
+            {deleting ? "Deleting..." : "Delete"}
+          </button>
+        </div>
+      )}
 
       <section className="commentsSection">
         <h3 className="commentsHeading">Comments</h3>
@@ -199,22 +208,32 @@ const PostDetail = () => {
           ))}
         </ul>
 
-        <form className="commentForm" onSubmit={handleCommentSubmit}>
-          <label htmlFor="comment" className="visuallyHidden">
-            Leave a comment
-          </label>
-          <input
-            id="comment"
-            className="commentInput"
-            type="text"
-            placeholder="Leave a comment..."
-            value={commentText}
-            onChange={(e) => setCommentText(e.target.value)}
-          />
-          <button className="commentSubmit" disabled={postingComment}>
-            {postingComment ? "Posting..." : "Post"}
-          </button>
-        </form>
+        {!user && (
+          <p className="signInPrompt">
+            <Link to="/sign-in" state={{ from: `/post/${id}` }}>
+              Sign in
+            </Link>{" "}
+            to leave a comment.
+          </p>
+        )}
+        {user && (
+          <form className="commentForm" onSubmit={handleCommentSubmit}>
+            <label htmlFor="comment" className="visuallyHidden">
+              Leave a comment
+            </label>
+            <input
+              id="comment"
+              className="commentInput"
+              type="text"
+              placeholder="Leave a comment..."
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+            />
+            <button className="commentSubmit" disabled={postingComment}>
+              {postingComment ? "Posting..." : "Post"}
+            </button>
+          </form>
+        )}
       </section>
     </div>
   );

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { cleanupTestPosts, seedPost, uniqueTitle } from "./helpers";
+import { cleanupTestPosts, seedPost, signIn, uniqueTitle } from "./helpers";
 
 test.beforeAll(cleanupTestPosts);
 test.afterAll(cleanupTestPosts);
@@ -34,6 +34,7 @@ test("feed shows an error when posts can't load, and Try again recovers", async 
 });
 
 test("creating a post shows a confirmation", async ({ page }) => {
+  await signIn(page);
   await page.goto("/create-post");
   await page.getByLabel("Title").fill(uniqueTitle("notice"));
   await page.getByRole("button", { name: "Create Post" }).click();
@@ -43,24 +44,26 @@ test("creating a post shows a confirmation", async ({ page }) => {
 });
 
 test("a failed upvote rolls back and shows an error", async ({ page }) => {
-  const post = await seedPost({ title: uniqueTitle("upvote-fail"), upvotes: 5 });
+  const post = await seedPost({ title: uniqueTitle("upvote-fail") });
+  await signIn(page);
   await page.goto(`/post/${post.id}`);
-  await expect(page.getByText("5 upvotes")).toBeVisible();
+  await expect(page.getByText("0 upvotes")).toBeVisible();
 
-  await blockRequests(page, "posts", "PATCH");
+  await blockRequests(page, "rpc/upvote_post", "POST");
   await page.getByRole("button", { name: "▲ Upvote" }).click();
 
   await expect(page.getByRole("alert")).toContainText("Couldn't save your upvote.");
-  await expect(page.getByText("5 upvotes")).toBeVisible();
+  await expect(page.getByText("0 upvotes")).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText("5 upvotes")).toBeVisible();
+  await expect(page.getByText("0 upvotes")).toBeVisible();
 });
 
 test("a failed comment shows an error, keeps the text, and can be retried", async ({
   page,
 }) => {
   const post = await seedPost({ title: uniqueTitle("comment-fail") });
+  await signIn(page);
   await page.goto(`/post/${post.id}`);
   await expect(page.getByText("No comments yet.")).toBeVisible();
 
@@ -81,6 +84,7 @@ test("a failed comment shows an error, keeps the text, and can be retried", asyn
 
 test("a failed delete shows an error and keeps the post", async ({ page }) => {
   const post = await seedPost({ title: uniqueTitle("delete-fail") });
+  await signIn(page);
   await page.goto(`/post/${post.id}`);
   await expect(page.getByRole("heading", { name: post.title })).toBeVisible();
 
@@ -98,6 +102,7 @@ test("a failed delete shows an error and keeps the post", async ({ page }) => {
 
 test("a successful delete shows a confirmation on the home page", async ({ page }) => {
   const post = await seedPost({ title: uniqueTitle("delete-ok") });
+  await signIn(page);
   await page.goto(`/post/${post.id}`);
 
   page.once("dialog", (dialog) => dialog.accept());
@@ -109,6 +114,7 @@ test("a successful delete shows a confirmation on the home page", async ({ page 
 
 test("a failed edit shows an error and keeps the changes", async ({ page }) => {
   const post = await seedPost({ title: uniqueTitle("edit-fail") });
+  await signIn(page);
   await page.goto(`/edit/${post.id}`);
   await expect(page.getByLabel("Title")).toHaveValue(post.title);
 
@@ -134,6 +140,7 @@ test("a failed edit shows an error and keeps the changes", async ({ page }) => {
 test("editing a post that doesn't exist shows not-found instead of an empty form", async ({
   page,
 }) => {
+  await signIn(page);
   await page.goto("/edit/999999999");
 
   await expect(page.getByText("This post doesn't exist or was deleted.")).toBeVisible();

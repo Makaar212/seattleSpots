@@ -17,11 +17,11 @@ const CreatePost = () => {
     setSaving(true);
     setError("");
 
+    // user_id and upvotes (0) are filled in by the database
     const { error } = await supabase.from("posts").insert({
       title,
       description,
       imageurl: imageUrl,
-      upvotes: 0,
     });
 
     if (error) {

@@ -4,7 +4,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import userEvent from "@testing-library/user-event";
 import { renderWithRouter } from "../test/renderWithRouter";
-import { hasOp, opArgs, supabaseMock } from "../test/supabaseMock";
+import { hasOp, opArgs, supabaseMock, TEST_USER } from "../test/supabaseMock";
+import AuthProvider from "../components/AuthProvider";
 import EditPost from "./EditPost";
 
 vi.mock("../client", () => import("../test/supabaseMock"));
@@ -16,6 +17,7 @@ const post = {
   imageurl: "https://example.com/ramen.jpg",
   upvotes: 3,
   created_at: new Date().toISOString(),
+  user_id: TEST_USER.id,
 };
 
 const ok = (data) => ({ data, error: null });
@@ -24,13 +26,18 @@ const fail = (message = "network error") => ({ data: null, error: { message } })
 const setup = ({
   onFetch = () => ok(post),
   onUpdate = (changes) => ok([{ ...post, ...changes }]),
+  user = TEST_USER,
 } = {}) => {
   supabaseMock.setHandler((table, ops) => {
     if (hasOp(ops, "update")) return onUpdate(opArgs({ ops }, "update")[0]);
     if (hasOp(ops, "select")) return onFetch();
     return ok(null);
   });
-  return renderWithRouter(<EditPost />, { route: "/edit/7", path: "/edit/:id" });
+  return renderWithRouter(<EditPost />, {
+    route: "/edit/7",
+    path: "/edit/:id",
+    user,
+  });
 };
 
 const changeTitle = async (user, text) => {
@@ -108,12 +115,15 @@ describe("EditPost", () => {
     supabaseMock.setHandler(
       () => new Promise((resolve) => resolvers.push(resolve)),
     );
+    supabaseMock.setUser(TEST_USER);
     render(
       <StrictMode>
         <MemoryRouter initialEntries={["/edit/7"]}>
-          <Routes>
-            <Route path="/edit/:id" element={<EditPost />} />
-          </Routes>
+          <AuthProvider>
+            <Routes>
+              <Route path="/edit/:id" element={<EditPost />} />
+            </Routes>
+          </AuthProvider>
         </MemoryRouter>
       </StrictMode>,
     );
@@ -202,6 +212,28 @@ describe("EditPost", () => {
         await screen.findByText("Something went wrong saving your changes. Try again."),
       ).toBeInTheDocument();
       expect(screen.getByTestId("location")).toHaveTextContent("/edit/7");
+    });
+  });
+
+  describe("ownership", () => {
+    it("won't show the form to someone who isn't the author", async () => {
+      setup({ user: { id: "someone-else", email: "other@example.com" } });
+
+      expect(
+        await screen.findByText("You can only edit posts you created."),
+      ).toBeInTheDocument();
+      expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: "Back to the post" }),
+      ).toHaveAttribute("href", "/post/7");
+    });
+
+    it("won't show the form for posts with no author", async () => {
+      setup({ onFetch: () => ok({ ...post, user_id: null }) });
+
+      expect(
+        await screen.findByText("You can only edit posts you created."),
+      ).toBeInTheDocument();
     });
   });
 });
