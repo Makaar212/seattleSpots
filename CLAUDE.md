@@ -6,6 +6,9 @@
 - Before calling anything done: npm run check (lint + build + unit tests).
   A Stop hook in .claude/settings.json enforces this.
 - Before a feature is merged: npm run check:all (adds e2e)
+- Live site: https://seattle-spots.vercel.app (Vercel project me-f71c/seattle-spots).
+  Smoke test it after a deploy: SMOKE_URL=https://seattle-spots.vercel.app npm run test:smoke
+- Deploying or changing Vercel env vars affects the live site; confirm with the user first.
 
 # Testing rules
 - Every feature ships with tests: unit tests for components/logic and an e2e test for each user flow.
