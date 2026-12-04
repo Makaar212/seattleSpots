@@ -53,8 +53,11 @@ test.describe("signed-out visitors", () => {
     const del = await anon.from("posts").delete().eq("id", post.id).select();
     expect(del.data ?? []).toHaveLength(0);
 
-    const upvote = await anon.rpc("upvote_post", { target_post_id: post.id });
-    expect(upvote.error).not.toBeNull();
+    const vote = await anon.rpc("toggle_vote", { target_post_id: post.id });
+    expect(vote.error).not.toBeNull();
+
+    const directVote = await anon.from("votes").insert({ post_id: post.id });
+    expect(directVote.error).not.toBeNull();
 
     const check = await anon.from("posts").select().eq("id", post.id).single();
     expect(check.data.title).toBe(post.title);
@@ -144,20 +147,95 @@ test.describe("signed-in users", () => {
     const check = await anonClient().from("posts").select().eq("id", post.id).single();
     expect(check.data.upvotes).toBe(0);
   });
+});
 
-  test("upvote_post adds exactly 1 and returns the new total", async () => {
-    const post = await seedPost({ title: uniqueTitle("rpc") }, "A");
+test.describe("voting", () => {
+  test("toggle_vote adds a vote, then takes it back", async () => {
+    const post = await seedPost({ title: uniqueTitle("toggle") }, "A");
     const b = await clientFor("B");
 
-    const first = await b.rpc("upvote_post", { target_post_id: post.id });
+    const first = await b.rpc("toggle_vote", { target_post_id: post.id });
     expect(first.error).toBeNull();
-    expect(first.data).toBe(1);
+    expect(first.data).toEqual([{ voted: true, upvotes: 1 }]);
 
-    const second = await b.rpc("upvote_post", { target_post_id: post.id });
-    expect(second.data).toBe(2);
+    const second = await b.rpc("toggle_vote", { target_post_id: post.id });
+    expect(second.data).toEqual([{ voted: false, upvotes: 0 }]);
 
-    const missing = await b.rpc("upvote_post", { target_post_id: 999999999 });
+    const check = await anonClient().from("posts").select().eq("id", post.id).single();
+    expect(check.data.upvotes).toBe(0);
+  });
+
+  test("each account counts once, and the total adds up", async () => {
+    const post = await seedPost({ title: uniqueTitle("two-voters") }, "A");
+    const a = await clientFor("A");
+    const b = await clientFor("B");
+
+    await a.rpc("toggle_vote", { target_post_id: post.id });
+    const both = await b.rpc("toggle_vote", { target_post_id: post.id });
+    expect(both.data).toEqual([{ voted: true, upvotes: 2 }]);
+
+    // A takes their vote back; B's stays
+    const aUndo = await a.rpc("toggle_vote", { target_post_id: post.id });
+    expect(aUndo.data).toEqual([{ voted: false, upvotes: 1 }]);
+  });
+
+  test("a second vote can't be sneaked in through the votes table", async () => {
+    const post = await seedPost({ title: uniqueTitle("double") }, "A");
+    const b = await clientFor("B");
+
+    const first = await b.from("votes").insert({ post_id: post.id });
+    expect(first.error).toBeNull();
+    const duplicate = await b.from("votes").insert({ post_id: post.id });
+    expect(duplicate.error).not.toBeNull();
+
+    const check = await anonClient().from("posts").select().eq("id", post.id).single();
+    expect(check.data.upvotes).toBe(1);
+  });
+
+  test("users can't vote as someone else or touch other people's votes", async () => {
+    const post = await seedPost({ title: uniqueTitle("vote-spoof") }, "A");
+    const a = await clientFor("A");
+    const b = await clientFor("B");
+    const { data: aUser } = await a.auth.getUser();
+
+    // B can't insert a vote that claims to be A's
+    const spoof = await b.from("votes").insert({ post_id: post.id, user_id: aUser.user.id });
+    expect(spoof.error).not.toBeNull();
+
+    // A votes; B can't see or delete A's vote
+    await a.rpc("toggle_vote", { target_post_id: post.id });
+    const seen = await b.from("votes").select().eq("post_id", post.id);
+    expect(seen.data).toEqual([]);
+    const removed = await b
+      .from("votes")
+      .delete()
+      .eq("post_id", post.id)
+      .eq("user_id", aUser.user.id)
+      .select();
+    expect(removed.data ?? []).toHaveLength(0);
+
+    const check = await anonClient().from("posts").select().eq("id", post.id).single();
+    expect(check.data.upvotes).toBe(1);
+  });
+
+  test("signed-out visitors can't see anyone's votes", async () => {
+    const post = await seedPost({ title: uniqueTitle("vote-privacy") }, "A");
+    await (await clientFor("A")).rpc("toggle_vote", { target_post_id: post.id });
+
+    const seen = await anonClient().from("votes").select().eq("post_id", post.id);
+    expect(seen.data ?? []).toEqual([]);
+  });
+
+  test("voting on a post that doesn't exist returns nothing", async () => {
+    const b = await clientFor("B");
+    const missing = await b.rpc("toggle_vote", { target_post_id: 999999999 });
     expect(missing.error).toBeNull();
-    expect(missing.data).toBeNull();
+    expect(missing.data).toEqual([]);
+  });
+
+  test("the old add-1-every-click function is gone", async () => {
+    const b = await clientFor("B");
+    const old = await b.rpc("upvote_post", { target_post_id: 1 });
+    expect(old.error).not.toBeNull();
   });
 });

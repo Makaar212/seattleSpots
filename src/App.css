@@ -514,3 +514,16 @@
   color: var(--accent);
   font-weight: bold;
 }
+
+.upvoteButton.voted {
+  background-color: var(--accent);
+  color: var(--surface);
+}
+
+.upvoteButton.voted:hover {
+  background-color: var(--accent-dark);
+}
+
+.upvoteButton:disabled {
+  cursor: wait;
+}

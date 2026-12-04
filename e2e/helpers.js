@@ -70,12 +70,13 @@ export const seedPost = async (fields, who = "A") => {
   return data;
 };
 
-// Upvotes a post `times` times through the database function.
-export const seedUpvotes = async (postId, times, who = "A") => {
-  const client = await clientFor(who);
-  for (let i = 0; i < times; i += 1) {
-    const { error } = await client.rpc("upvote_post", { target_post_id: postId });
-    if (error) throw new Error(`e2e upvote failed: ${error.message}`);
+// Has each listed test account upvote a post (one vote per account).
+export const seedVotes = async (postId, voters = ["A"]) => {
+  for (const who of voters) {
+    const client = await clientFor(who);
+    const { data, error } = await client.rpc("toggle_vote", { target_post_id: postId });
+    if (error) throw new Error(`e2e vote failed: ${error.message}`);
+    if (!data?.[0]?.voted) throw new Error(`e2e vote by ${who} removed a vote instead of adding one`);
   }
 };
 

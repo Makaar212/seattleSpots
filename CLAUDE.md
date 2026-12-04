@@ -29,7 +29,8 @@
 - Deleting a post cascades to its comments at the database level.
 - RLS-blocked updates/deletes return no error, just 0 rows. Chain .select() and check the row count.
 - Users can only write posts.title/description/imageurl and comments.post_id/text (column grants in
-  0002). Never send user_id or upvotes from the app; upvotes change only through rpc("upvote_post").
+  0002). Never send user_id or upvotes from the app. Votes change only through rpc("toggle_vote")
+  (0003), and a trigger keeps posts.upvotes in sync with the votes table.
 
 # Conventions
 - Styles live in src/App.css (component styles) and src/index.css (globals + color variables in :root).

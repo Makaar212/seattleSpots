@@ -33,14 +33,25 @@ const setup = ({
   comments = baseComments,
   onFetchPost = () => ok(post),
   onFetchComments = () => ok(comments),
-  onUpvote = () => ok((post?.upvotes ?? 0) + 1),
+  hasVoted = false,
+  onFetchVote = () => ok(hasVoted ? { post_id: post?.id } : null),
+  onToggleVote = null,
   onDeletePost = () => ok([post]),
   onInsertComment = (row) => ok({ id: 99, created_at: now, ...row }),
   user = TEST_USER,
 } = {}) => {
+  let votedNow = hasVoted;
+  let count = post?.upvotes ?? 0;
   supabaseMock.setHandler((table, ops) => {
     const arg = (method) => ops.find(([m]) => m === method)?.[1];
-    if (table === "rpc:upvote_post") return onUpvote(arg("rpc"));
+    if (table === "rpc:toggle_vote") {
+      if (onToggleVote) return onToggleVote(arg("rpc"));
+      // Behave like the database: flip this user's vote and adjust the count
+      votedNow = !votedNow;
+      count += votedNow ? 1 : -1;
+      return ok([{ voted: votedNow, upvotes: count }]);
+    }
+    if (table === "votes" && hasOp(ops, "select")) return onFetchVote();
     if (table === "posts" && hasOp(ops, "delete")) return onDeletePost();
     if (table === "posts" && hasOp(ops, "select")) return onFetchPost();
     if (table === "comments" && hasOp(ops, "insert")) return onInsertComment(arg("insert"));
@@ -146,70 +157,135 @@ describe("PostDetail", () => {
   });
 
   describe("upvotes", () => {
-    it("increases the count and saves it", async () => {
+    const upvoteButton = () => screen.getByRole("button", { name: /▲ Upvote/ });
+
+    it("adds the user's vote and shows it as pressed", async () => {
       const user = userEvent.setup();
       setup();
       await screen.findByText("3 upvotes");
+      expect(upvoteButton()).toHaveAttribute("aria-pressed", "false");
 
-      await user.click(screen.getByRole("button", { name: "▲ Upvote" }));
+      await user.click(upvoteButton());
 
-      expect(screen.getByText("4 upvotes")).toBeInTheDocument();
-      await waitFor(() =>
-        expect(supabaseMock.callsFor("rpc:upvote_post", "rpc")).toHaveLength(1),
-      );
-      const [call] = supabaseMock.callsFor("rpc:upvote_post", "rpc");
+      expect(await screen.findByText("4 upvotes")).toBeInTheDocument();
+      expect(upvoteButton()).toHaveTextContent("▲ Upvoted");
+      expect(upvoteButton()).toHaveAttribute("aria-pressed", "true");
+      const [call] = supabaseMock.callsFor("rpc:toggle_vote", "rpc");
       expect(opArgs(call, "rpc")).toEqual([{ target_post_id: 7 }]);
-      // Never updates the post row directly
+      // Never writes the post row or the count directly
       expect(supabaseMock.callsFor("posts", "update")).toHaveLength(0);
     });
 
-    it("allows upvoting any number of times", async () => {
+    it("removes the vote when clicked again", async () => {
       const user = userEvent.setup();
       setup();
       await screen.findByText("3 upvotes");
 
-      const button = screen.getByRole("button", { name: "▲ Upvote" });
-      await user.click(button);
-      await user.click(button);
-      await user.click(button);
+      await user.click(upvoteButton());
+      await screen.findByText("4 upvotes");
+      await user.click(upvoteButton());
 
-      expect(screen.getByText("6 upvotes")).toBeInTheDocument();
-      await waitFor(() =>
-        expect(supabaseMock.callsFor("rpc:upvote_post", "rpc")).toHaveLength(3),
-      );
+      expect(await screen.findByText("3 upvotes")).toBeInTheDocument();
+      expect(upvoteButton()).toHaveTextContent("▲ Upvote");
+      expect(upvoteButton()).toHaveAttribute("aria-pressed", "false");
+      expect(supabaseMock.callsFor("rpc:toggle_vote", "rpc")).toHaveLength(2);
     });
 
-    it("starts from 0 when the post has no upvote count", async () => {
-      const user = userEvent.setup();
-      setup({ post: { ...basePost, upvotes: null } });
-      await screen.findByText("0 upvotes");
+    it("shows an existing vote as already pressed", async () => {
+      setup({ hasVoted: true });
 
-      await user.click(screen.getByRole("button", { name: "▲ Upvote" }));
+      await waitFor(() => expect(upvoteButton()).toHaveTextContent("▲ Upvoted"));
+      expect(upvoteButton()).toHaveAttribute("aria-pressed", "true");
 
-      expect(screen.getByText("1 upvotes")).toBeInTheDocument();
+      const [call] = supabaseMock.callsFor("votes", "select");
+      expect(call.ops).toContainEqual(["eq", "post_id", "7"]);
+      expect(call.ops).toContainEqual(["eq", "user_id", TEST_USER.id]);
     });
-    it("rolls back and shows an error if the upvote fails to save", async () => {
+
+    it("uses the count the database sends back", async () => {
       const user = userEvent.setup();
-      setup({ onUpvote: () => fail() });
+      // Someone else voted in the meantime, so the real total is higher
+      setup({ onToggleVote: () => ok([{ voted: true, upvotes: 10 }]) });
       await screen.findByText("3 upvotes");
 
-      await user.click(screen.getByRole("button", { name: "▲ Upvote" }));
+      await user.click(upvoteButton());
+
+      expect(await screen.findByText("10 upvotes")).toBeInTheDocument();
+    });
+
+    it("disables the button while the vote is saving", async () => {
+      const user = userEvent.setup();
+      let finish;
+      setup({ onToggleVote: () => new Promise((resolve) => (finish = resolve)) });
+      await screen.findByText("3 upvotes");
+
+      await user.click(upvoteButton());
+
+      expect(upvoteButton()).toBeDisabled();
+      expect(screen.getByText("4 upvotes")).toBeInTheDocument();
+      finish(ok([{ voted: true, upvotes: 4 }]));
+      await waitFor(() => expect(upvoteButton()).toBeEnabled());
+    });
+
+    it("rolls back and shows an error if the vote fails to save", async () => {
+      const user = userEvent.setup();
+      setup({ onToggleVote: () => fail() });
+      await screen.findByText("3 upvotes");
+
+      await user.click(upvoteButton());
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
         "Couldn't save your upvote. Try again.",
       );
       expect(screen.getByText("3 upvotes")).toBeInTheDocument();
+      expect(upvoteButton()).toHaveAttribute("aria-pressed", "false");
+      expect(upvoteButton()).toBeEnabled();
     });
 
-    it("treats a null result (post no longer exists) as a failure", async () => {
+    it("rolls back with a matching message if removing a vote fails", async () => {
       const user = userEvent.setup();
-      setup({ onUpvote: () => ok(null) });
+      setup({ hasVoted: true, onToggleVote: () => fail() });
+      await waitFor(() => expect(upvoteButton()).toHaveTextContent("▲ Upvoted"));
+
+      await user.click(upvoteButton());
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Couldn't remove your upvote. Try again.",
+      );
+      expect(screen.getByText("3 upvotes")).toBeInTheDocument();
+      expect(upvoteButton()).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("treats an empty result (post no longer exists) as a failure", async () => {
+      const user = userEvent.setup();
+      setup({ onToggleVote: () => ok([]) });
       await screen.findByText("3 upvotes");
 
-      await user.click(screen.getByRole("button", { name: "▲ Upvote" }));
+      await user.click(upvoteButton());
 
       expect(await screen.findByRole("alert")).toBeInTheDocument();
       expect(screen.getByText("3 upvotes")).toBeInTheDocument();
+    });
+
+    it("starts from 0 when the post has no upvote count", async () => {
+      const user = userEvent.setup();
+      setup({
+        post: { ...basePost, upvotes: null },
+        onToggleVote: () => ok([{ voted: true, upvotes: 1 }]),
+      });
+      await screen.findByText("0 upvotes");
+
+      await user.click(upvoteButton());
+
+      expect(await screen.findByText("1 upvotes")).toBeInTheDocument();
+    });
+
+    it("doesn't look up votes for signed-out visitors", async () => {
+      setup({ user: null });
+      await screen.findByText("3 upvotes");
+
+      expect(supabaseMock.callsFor("votes", "select")).toHaveLength(0);
+      expect(upvoteButton()).toHaveAttribute("aria-pressed", "false");
     });
   });
 
@@ -438,7 +514,7 @@ describe("PostDetail", () => {
       await user.click(screen.getByRole("button", { name: "▲ Upvote" }));
 
       expect(screen.getByTestId("location")).toHaveTextContent("/sign-in");
-      expect(supabaseMock.callsFor("rpc:upvote_post", "rpc")).toHaveLength(0);
+      expect(supabaseMock.callsFor("rpc:toggle_vote", "rpc")).toHaveLength(0);
     });
   });
 });

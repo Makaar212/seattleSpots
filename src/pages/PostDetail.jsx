@@ -19,6 +19,8 @@ const PostDetail = () => {
   const [commentText, setCommentText] = useState("");
   const [postingComment, setPostingComment] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [voted, setVoted] = useState(false);
+  const [voting, setVoting] = useState(false);
 
   useEffect(() => {
     // Ignore responses from an older request so they can't overwrite newer state
@@ -68,23 +70,69 @@ const PostDetail = () => {
     setReloadKey((key) => key + 1);
   };
 
-  const handleUpvote = async () => {
+  // Whether the signed-in user has upvoted this post. Only their own votes are
+  // readable (RLS), so this finds at most one row.
+  useEffect(() => {
+    if (!user) return;
+    let ignore = false;
+
+    const fetchVote = async () => {
+      const { data, error } = await supabase
+        .from("votes")
+        .select("post_id")
+        .eq("post_id", id)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (ignore || error) return;
+      setVoted(Boolean(data));
+    };
+
+    fetchVote();
+    return () => {
+      ignore = true;
+    };
+  }, [id, user, reloadKey]);
+
+  const hasVoted = Boolean(user) && voted;
+
+  const handleVote = async () => {
     if (!user) {
       navigate("/sign-in", { state: { from: `/post/${id}` } });
       return;
     }
 
-    setPost((current) => ({ ...current, upvotes: (current.upvotes ?? 0) + 1 }));
+    const previousUpvotes = post.upvotes ?? 0;
+    const wasVoted = hasVoted;
 
-    // upvote_post can only add 1 and returns the new total (null if the post is gone)
-    const { data, error } = await supabase.rpc("upvote_post", {
+    // Show the change right away, then replace it with what the database says
+    setVoting(true);
+    setVoted(!wasVoted);
+    setPost((current) => ({
+      ...current,
+      upvotes: Math.max(previousUpvotes + (wasVoted ? -1 : 1), 0),
+    }));
+
+    // toggle_vote returns [{ voted, upvotes }], or [] if the post is gone
+    const { data, error } = await supabase.rpc("toggle_vote", {
       target_post_id: Number(id),
     });
+    setVoting(false);
 
-    if (error || data === null || data === undefined) {
-      setPost((current) => ({ ...current, upvotes: (current.upvotes ?? 1) - 1 }));
-      showNotice("Couldn't save your upvote. Try again.", "error");
+    const result = data?.[0];
+    if (error || !result) {
+      setVoted(wasVoted);
+      setPost((current) => ({ ...current, upvotes: previousUpvotes }));
+      showNotice(
+        wasVoted
+          ? "Couldn't remove your upvote. Try again."
+          : "Couldn't save your upvote. Try again.",
+        "error",
+      );
+      return;
     }
+
+    setVoted(result.voted);
+    setPost((current) => ({ ...current, upvotes: result.upvotes }));
   };
 
   const handleCommentSubmit = async (e) => {
@@ -170,7 +218,14 @@ const PostDetail = () => {
         <img className="detailImage" src={post.imageurl} alt={post.title} />
       )}
       <div className="upvoteRow">
-        <button className="upvoteButton" onClick={handleUpvote}>▲ Upvote</button>
+        <button
+          className={`upvoteButton ${hasVoted ? "voted" : ""}`}
+          aria-pressed={hasVoted}
+          onClick={handleVote}
+          disabled={voting}
+        >
+          {hasVoted ? "▲ Upvoted" : "▲ Upvote"}
+        </button>
         <p className="detailUpvotes">{post.upvotes ?? 0} upvotes</p>
       </div>
 
