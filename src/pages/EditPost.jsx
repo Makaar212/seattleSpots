@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { supabase } from "../client";
 import { useNotice } from "../notice/NoticeContext";
 import { useAuth } from "../auth/AuthContext";
+import TagPicker from "../components/TagPicker";
 
 const EditPost = () => {
   const { id } = useParams();
@@ -12,6 +13,7 @@ const EditPost = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [notFound, setNotFound] = useState(false);
@@ -39,6 +41,7 @@ const EditPost = () => {
         setTitle(data.title ?? "");
         setDescription(data.description ?? "");
         setImageUrl(data.imageurl ?? "");
+        setTags(data.tags ?? []);
       }
       setLoading(false);
     };
@@ -62,7 +65,7 @@ const EditPost = () => {
 
     const { data, error } = await supabase
       .from("posts")
-      .update({ title, description, imageurl: imageUrl })
+      .update({ title, description, imageurl: imageUrl, tags })
       .eq("id", id)
       .select();
 
@@ -146,6 +149,7 @@ const EditPost = () => {
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         />
+        <TagPicker value={tags} onChange={setTags} />
         {error && <p className="formError">{error}</p>}
         <button className="primaryButton submitButton" disabled={saving}>
           {saving ? "Saving..." : "Save Changes"}

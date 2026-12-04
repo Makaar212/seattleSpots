@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { ArrowBigUp, MessageSquare } from "lucide-react";
 import timeAgo from "../utils/timeAgo";
+import TagList from "./TagList";
 
 // Supabase returns the comment count as comments: [{ count }] when the feed
 // selects "*, comments(count)".
@@ -34,6 +35,7 @@ const PostCard = ({ post }) => {
         {post.description && (
           <p className="postRowBlurb">{post.description}</p>
         )}
+        <TagList tags={post.tags} />
       </div>
 
       {post.imageurl && (

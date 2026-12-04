@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithRouter } from "../test/renderWithRouter";
 import { opArgs, supabaseMock } from "../test/supabaseMock";
@@ -39,7 +39,7 @@ describe("CreatePost", () => {
     expect(supabaseMock.calls).toHaveLength(0);
   });
 
-  it("inserts only the text fields and goes home", async () => {
+  it("inserts the text fields and tags, and goes home", async () => {
     const user = userEvent.setup();
     supabaseMock.setHandler(() => ({ data: null, error: null }));
     renderCreate();
@@ -61,6 +61,7 @@ describe("CreatePost", () => {
         title: "Gas Works Park",
         description: "Best skyline view",
         imageurl: "https://example.com/gasworks.jpg",
+        tags: [],
       },
     ]);
     expect(screen.getByRole("status")).toHaveTextContent("Post created!");
@@ -122,5 +123,48 @@ describe("CreatePost", () => {
     expect(screen.getByRole("button", { name: "Create Post" })).toBeEnabled();
     expect(screen.getByLabelText("Title")).toHaveValue("Kerry Park");
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  describe("tags", () => {
+    it("offers every tag as a checkbox", () => {
+      renderCreate();
+
+      const group = screen.getByRole("group", { name: /Tags/ });
+      expect(within(group).getAllByRole("checkbox")).toHaveLength(10);
+      expect(screen.getByRole("checkbox", { name: "Parks" })).not.toBeChecked();
+    });
+
+    it("saves the chosen tags with the post", async () => {
+      const user = userEvent.setup();
+      renderCreate();
+
+      await user.type(screen.getByLabelText("Title"), "Discovery Park");
+      await user.click(screen.getByRole("checkbox", { name: "Parks" }));
+      await user.click(screen.getByRole("checkbox", { name: "Walks" }));
+      await user.click(screen.getByRole("button", { name: "Create Post" }));
+
+      await waitFor(() =>
+        expect(supabaseMock.callsFor("posts", "insert")).toHaveLength(1),
+      );
+      const [insert] = supabaseMock.callsFor("posts", "insert");
+      expect(opArgs(insert, "insert")[0].tags).toEqual(["parks", "walks"]);
+    });
+
+    it("unchecking a tag removes it", async () => {
+      const user = userEvent.setup();
+      renderCreate();
+
+      await user.type(screen.getByLabelText("Title"), "Kerry Park");
+      await user.click(screen.getByRole("checkbox", { name: "Parks" }));
+      await user.click(screen.getByRole("checkbox", { name: "Views" }));
+      await user.click(screen.getByRole("checkbox", { name: "Parks" }));
+      await user.click(screen.getByRole("button", { name: "Create Post" }));
+
+      await waitFor(() =>
+        expect(supabaseMock.callsFor("posts", "insert")).toHaveLength(1),
+      );
+      const [insert] = supabaseMock.callsFor("posts", "insert");
+      expect(opArgs(insert, "insert")[0].tags).toEqual(["views"]);
+    });
   });
 });

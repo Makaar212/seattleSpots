@@ -5,6 +5,7 @@ import { useNotice } from "../notice/NoticeContext";
 import { useAuth } from "../auth/AuthContext";
 import timeAgo from "../utils/timeAgo";
 import { ArrowBigUp, ArrowLeft } from "lucide-react";
+import TagList from "../components/TagList";
 
 const PostDetail = () => {
   const { id } = useParams();
@@ -215,7 +216,10 @@ const PostDetail = () => {
         Back to the feed
       </Link>
 
-      <p className="detailTime">Posted {timeAgo(post.created_at)}</p>
+      <div className="detailMeta">
+        <p className="detailTime">Posted {timeAgo(post.created_at)}</p>
+        <TagList tags={post.tags} linked />
+      </div>
       <h1 className="detailTitle">{post.title}</h1>
       {post.imageurl && (
         <img className="detailImage" src={post.imageurl} alt={post.title} />

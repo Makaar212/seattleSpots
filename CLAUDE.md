@@ -30,6 +30,8 @@
   as the next numbered SQL file in supabase/migrations/ and ask the user to run it in the Supabase SQL editor.
 - Column is `imageurl` (lowercase) in the posts table; state in components is `imageUrl`.
 - Deleting a post cascades to its comments at the database level.
+- Post tags are a fixed list in src/tags.js that must match the posts_tags_valid check in migration 0004
+  (max 3 per post). Adding a tag = a new migration replacing that constraint + the entry in src/tags.js.
 - RLS-blocked updates/deletes return no error, just 0 rows. Chain .select() and check the row count.
 - Users can only write posts.title/description/imageurl and comments.post_id/text (column grants in
   0002). Never send user_id or upvotes from the app. Votes change only through rpc("toggle_vote")

@@ -856,3 +856,133 @@
     margin-left: 0;
   }
 }
+
+/* ---------- Tags ---------- */
+
+.tagFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.filterChip:hover {
+  border-color: var(--ink);
+}
+
+.filterChip[aria-current="page"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--page);
+}
+
+.tagList {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tagChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a.tagChip:hover {
+  text-decoration: underline;
+}
+
+.detailMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.detailMeta .tagList {
+  margin: 4px 0 0;
+}
+
+.tagPicker {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.tagPicker .fieldLabel {
+  display: block;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.fieldHint {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.tagPickerOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tagOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--input-bg);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tagOption:hover {
+  border-color: var(--ink);
+}
+
+.tagOption.checked {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--on-green);
+}
+
+.tagOption:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tagOption:has(input:focus-visible) {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}

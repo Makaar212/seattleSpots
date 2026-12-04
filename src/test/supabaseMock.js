@@ -20,6 +20,7 @@ const METHODS = [
   "neq",
   "in",
   "ilike",
+  "contains",
   "order",
   "range",
   "limit",

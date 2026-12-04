@@ -239,3 +239,49 @@ test.describe("voting", () => {
     expect(old.error).not.toBeNull();
   });
 });
+
+test.describe("tags", () => {
+  test("only tags from the list are accepted", async () => {
+    const a = await clientFor("A");
+    const bad = await a
+      .from("posts")
+      .insert({ title: uniqueTitle("bad-tag"), tags: ["parks", "casinos"] });
+    expect(bad.error).not.toBeNull();
+  });
+
+  test("a post can't have more than 3 tags", async () => {
+    const a = await clientFor("A");
+    const tooMany = await a
+      .from("posts")
+      .insert({ title: uniqueTitle("too-many"), tags: ["parks", "walks", "views", "coffee"] });
+    expect(tooMany.error).not.toBeNull();
+
+    const three = await a
+      .from("posts")
+      .insert({ title: uniqueTitle("three"), tags: ["parks", "walks", "views"] })
+      .select()
+      .single();
+    expect(three.error).toBeNull();
+    expect(three.data.tags).toEqual(["parks", "walks", "views"]);
+  });
+
+  test("only the author can change a post's tags", async () => {
+    const post = await seedPost({ title: uniqueTitle("tag-owner"), tags: ["bars"] }, "A");
+    const b = await clientFor("B");
+
+    const hijack = await b
+      .from("posts")
+      .update({ tags: ["arts"] })
+      .eq("id", post.id)
+      .select();
+    expect(hijack.data ?? []).toHaveLength(0);
+
+    const check = await anonClient().from("posts").select("tags").eq("id", post.id).single();
+    expect(check.data.tags).toEqual(["bars"]);
+  });
+
+  test("new posts default to no tags", async () => {
+    const post = await seedPost({ title: uniqueTitle("default-tags") }, "A");
+    expect(post.tags).toEqual([]);
+  });
+});

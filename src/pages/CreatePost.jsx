@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { supabase } from "../client";
 import { useNotice } from "../notice/NoticeContext";
+import TagPicker from "../components/TagPicker";
 
 const CreatePost = () => {
   const navigate = useNavigate();
@@ -9,6 +10,7 @@ const CreatePost = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [tags, setTags] = useState([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -22,6 +24,7 @@ const CreatePost = () => {
       title,
       description,
       imageurl: imageUrl,
+      tags,
     });
 
     if (error) {
@@ -75,6 +78,7 @@ const CreatePost = () => {
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
           ></input>
+          <TagPicker value={tags} onChange={setTags} />
           {error && <p className="formError">{error}</p>}
           <button className="primaryButton submitButton" disabled={saving}>
             {saving ? "Saving..." : "Create Post"}

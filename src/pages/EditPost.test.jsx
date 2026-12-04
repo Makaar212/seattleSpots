@@ -18,6 +18,7 @@ const post = {
   upvotes: 3,
   created_at: new Date().toISOString(),
   user_id: TEST_USER.id,
+  tags: ["restaurants"],
 };
 
 const ok = (data) => ({ data, error: null });
@@ -165,6 +166,7 @@ describe("EditPost", () => {
           title: "Ramen Danbo Capitol Hill",
           description: "Still great",
           imageurl: "https://example.com/ramen.jpg",
+          tags: ["restaurants"],
         },
       ]);
       expect(opArgs(update, "eq")).toEqual(["id", "7"]);
@@ -234,6 +236,39 @@ describe("EditPost", () => {
       expect(
         await screen.findByText("You can only edit posts you created."),
       ).toBeInTheDocument();
+    });
+  });
+
+  describe("tags", () => {
+    it("starts with the post's current tags checked", async () => {
+      setup();
+      await screen.findByDisplayValue("Ramen Danbo");
+
+      expect(screen.getByRole("checkbox", { name: "Restaurants" })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: "Parks" })).not.toBeChecked();
+    });
+
+    it("treats a post with no tags as an empty list", async () => {
+      setup({ onFetch: () => ok({ ...post, tags: null }) });
+      await screen.findByDisplayValue("Ramen Danbo");
+
+      expect(screen.getByRole("checkbox", { name: "Restaurants" })).not.toBeChecked();
+    });
+
+    it("saves changed tags", async () => {
+      const user = userEvent.setup();
+      setup();
+      await screen.findByDisplayValue("Ramen Danbo");
+
+      await user.click(screen.getByRole("checkbox", { name: "Restaurants" }));
+      await user.click(screen.getByRole("checkbox", { name: "Fast food" }));
+      await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+      await waitFor(() =>
+        expect(supabaseMock.callsFor("posts", "update")).toHaveLength(1),
+      );
+      const [update] = supabaseMock.callsFor("posts", "update");
+      expect(opArgs(update, "update")[0].tags).toEqual(["fast-food"]);
     });
   });
 });

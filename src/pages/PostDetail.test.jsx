@@ -122,6 +122,29 @@ describe("PostDetail", () => {
     });
   });
 
+  describe("tags", () => {
+    it("links each tag to the feed filtered by it", async () => {
+      setup({ post: { ...basePost, tags: ["parks", "views"] } });
+
+      const tags = await screen.findByRole("list", { name: "Tags" });
+      expect(within(tags).getByRole("link", { name: "Parks" })).toHaveAttribute(
+        "href",
+        "/?tag=parks",
+      );
+      expect(within(tags).getByRole("link", { name: "Views" })).toHaveAttribute(
+        "href",
+        "/?tag=views",
+      );
+    });
+
+    it("shows nothing when the post has no tags", async () => {
+      setup({ post: { ...basePost, tags: [] } });
+      await screen.findByText("Ramen Danbo");
+
+      expect(screen.queryByRole("list", { name: "Tags" })).not.toBeInTheDocument();
+    });
+  });
+
   describe("post content", () => {
     it("shows the title, time, description, image, and upvotes", async () => {
       setup();

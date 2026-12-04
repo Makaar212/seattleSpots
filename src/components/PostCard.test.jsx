@@ -80,4 +80,19 @@ describe("PostCard", () => {
 
     expect(voteRail(container)).toHaveTextContent("0 upvotes");
   });
+
+  it("shows the post's tags as plain labels", () => {
+    renderCard({ tags: ["restaurants", "fast-food"] });
+
+    const tags = screen.getByRole("list", { name: "Tags" });
+    expect(tags).toHaveTextContent("Restaurants");
+    expect(tags).toHaveTextContent("Fast food");
+    // The whole row is already a link, so tags aren't separate links here
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("shows no tag list when the post has no tags", () => {
+    renderCard({ tags: [] });
+    expect(screen.queryByRole("list", { name: "Tags" })).not.toBeInTheDocument();
+  });
 });

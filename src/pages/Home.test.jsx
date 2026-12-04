@@ -184,4 +184,76 @@ describe("Home", () => {
     expect(screen.getByText("Discovery Park")).toBeInTheDocument();
     expect(screen.queryByText("Ramen Danbo")).not.toBeInTheDocument();
   });
+
+  describe("tag filter", () => {
+    it("shows All and every tag, with All selected by default", async () => {
+      returnPosts(posts);
+      renderWithRouter(<Home search="" />);
+      await screen.findByText("Ramen Danbo");
+
+      const filter = screen.getByRole("navigation", { name: "Filter by tag" });
+      expect(within(filter).getAllByRole("link")).toHaveLength(11);
+      expect(within(filter).getByRole("link", { name: "All" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      expect(within(filter).getByRole("link", { name: "Parks" })).toHaveAttribute(
+        "href",
+        "/?tag=parks",
+      );
+      // No tag selected: no tag filter in the query
+      const [call] = supabaseMock.callsFor("posts", "select");
+      expect(call.ops.some(([m]) => m === "contains")).toBe(false);
+    });
+
+    it("filters the query by the tag in the URL", async () => {
+      returnPosts([posts[1]]);
+      renderWithRouter(<Home search="" />, { route: "/?tag=parks", path: "/" });
+      await screen.findByText("Discovery Park");
+
+      const [call] = supabaseMock.callsFor("posts", "select");
+      expect(opArgs(call, "contains")).toEqual(["tags", ["parks"]]);
+      const filter = screen.getByRole("navigation", { name: "Filter by tag" });
+      expect(within(filter).getByRole("link", { name: "Parks" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      expect(within(filter).getByRole("link", { name: "All" })).not.toHaveAttribute(
+        "aria-current",
+      );
+    });
+
+    it("ignores tags that aren't on the list", async () => {
+      returnPosts(posts);
+      renderWithRouter(<Home search="" />, { route: "/?tag=nope", path: "/" });
+      await screen.findByText("Ramen Danbo");
+
+      const [call] = supabaseMock.callsFor("posts", "select");
+      expect(call.ops.some(([m]) => m === "contains")).toBe(false);
+    });
+
+    it("says when nothing has that tag yet", async () => {
+      returnPosts([]);
+      renderWithRouter(<Home search="" />, { route: "/?tag=bars", path: "/" });
+
+      expect(
+        await screen.findByText("No posts tagged Bars yet. Be the first!"),
+      ).toBeInTheDocument();
+    });
+
+    it("refetches when you pick a different tag", async () => {
+      const user = userEvent.setup();
+      returnPosts(posts);
+      renderWithRouter(<Home search="" />);
+      await screen.findByText("Ramen Danbo");
+
+      await user.click(screen.getByRole("link", { name: "Coffee" }));
+
+      await waitFor(() =>
+        expect(supabaseMock.callsFor("posts", "select")).toHaveLength(2),
+      );
+      const latest = supabaseMock.callsFor("posts", "select").at(-1);
+      expect(opArgs(latest, "contains")).toEqual(["tags", ["coffee"]]);
+    });
+  });
 });
