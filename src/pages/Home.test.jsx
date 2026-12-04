@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithRouter } from "../test/renderWithRouter";
 import { opArgs, supabaseMock } from "../test/supabaseMock";
@@ -34,7 +34,8 @@ describe("Home", () => {
     expect(await screen.findByText("Ramen Danbo")).toBeInTheDocument();
     expect(screen.getByText("Discovery Park")).toBeInTheDocument();
     expect(screen.getByText("Pike Place Market")).toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toHaveLength(3);
+    const list = screen.getByRole("list", { name: "Posts" });
+    expect(within(list).getAllByRole("link")).toHaveLength(3);
   });
 
   it("shows an empty message when there are no posts", async () => {

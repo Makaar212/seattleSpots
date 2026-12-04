@@ -36,8 +36,11 @@
   (0003), and a trigger keeps posts.upvotes in sync with the votes table.
 
 # Conventions
-- Styles live in src/App.css (component styles) and src/index.css (globals + color variables in :root).
-  Use the color variables, not hex values.
+- Styles live in src/App.css (component styles) and src/index.css (fonts, globals, and the color tokens).
+  The look is "Ferry Deck" (design: https://claude.ai/artifact/Qrxn5ypaXKxzFJJKPkDXrv). Every color is a
+  token with a light value in :root and a dark one in :root[data-theme="dark"]; never hard-code a color
+  in App.css or JSX or dark mode breaks. Check new text colors pass 4.5:1 in both themes.
+- Icons come from lucide-react with aria-hidden="true"; no emoji or text glyphs as icons.
 - Supabase errors must be surfaced to the user, not ignored.
 
 # Git

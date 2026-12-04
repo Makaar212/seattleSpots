@@ -80,13 +80,13 @@ const SignIn = () => {
 
   if (checkEmail) {
     return (
-      <div className="createPostContainer authContainer" role="status">
-        <h2 className="authTitle">Check your email</h2>
+      <div className="formCard" role="status">
+        <h1 className="formTitle">Check your email</h1>
         <p>
           We sent a confirmation link to <strong>{email}</strong>. Click it to
           finish creating your account, then sign in.
         </p>
-        <button className="authSwitch" onClick={switchMode}>
+        <button className="linkButton" onClick={switchMode}>
           Back to sign in
         </button>
       </div>
@@ -94,28 +94,28 @@ const SignIn = () => {
   }
 
   return (
-    <div className="createPostContainer authContainer">
-      <h2 className="authTitle">{isSignUp ? "Create an account" : "Sign in"}</h2>
+    <div className="formCard">
+      <h1 className="formTitle">{isSignUp ? "Create an account" : "Sign in"}</h1>
 
-      <form className="createPostForm" onSubmit={handleSubmit}>
-        <label htmlFor="email" className="createLabel">
+      <form className="formStack" onSubmit={handleSubmit}>
+        <label htmlFor="email" className="fieldLabel">
           Email
         </label>
         <input
           id="email"
-          className="createTitle"
+          className="textInput"
           type="email"
           autoComplete="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <label htmlFor="password" className="createLabel">
+        <label htmlFor="password" className="fieldLabel">
           Password
         </label>
         <input
           id="password"
-          className="createTitle"
+          className="textInput"
           type="password"
           autoComplete={isSignUp ? "new-password" : "current-password"}
           minLength={isSignUp ? MIN_PASSWORD_LENGTH : undefined}
@@ -124,11 +124,11 @@ const SignIn = () => {
           onChange={(e) => setPassword(e.target.value)}
         />
         {error && (
-          <p className="createError" role="alert">
+          <p className="formError" role="alert">
             {error}
           </p>
         )}
-        <button className="submitPost" disabled={submitting}>
+        <button className="primaryButton submitButton" disabled={submitting}>
           {submitting
             ? "Please wait..."
             : isSignUp
@@ -137,7 +137,7 @@ const SignIn = () => {
         </button>
       </form>
 
-      <button className="authSwitch" onClick={switchMode}>
+      <button className="linkButton" onClick={switchMode}>
         {isSignUp
           ? "Already have an account? Sign in"
           : "New here? Create an account"}

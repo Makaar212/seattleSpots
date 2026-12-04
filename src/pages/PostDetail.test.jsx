@@ -157,7 +157,7 @@ describe("PostDetail", () => {
   });
 
   describe("upvotes", () => {
-    const upvoteButton = () => screen.getByRole("button", { name: /▲ Upvote/ });
+    const upvoteButton = () => screen.getByRole("button", { name: /Upvote/ });
 
     it("adds the user's vote and shows it as pressed", async () => {
       const user = userEvent.setup();
@@ -168,7 +168,7 @@ describe("PostDetail", () => {
       await user.click(upvoteButton());
 
       expect(await screen.findByText("4 upvotes")).toBeInTheDocument();
-      expect(upvoteButton()).toHaveTextContent("▲ Upvoted");
+      expect(upvoteButton()).toHaveTextContent("Upvoted");
       expect(upvoteButton()).toHaveAttribute("aria-pressed", "true");
       const [call] = supabaseMock.callsFor("rpc:toggle_vote", "rpc");
       expect(opArgs(call, "rpc")).toEqual([{ target_post_id: 7 }]);
@@ -186,7 +186,7 @@ describe("PostDetail", () => {
       await user.click(upvoteButton());
 
       expect(await screen.findByText("3 upvotes")).toBeInTheDocument();
-      expect(upvoteButton()).toHaveTextContent("▲ Upvote");
+      expect(upvoteButton()).toHaveTextContent(/^Upvote$/);
       expect(upvoteButton()).toHaveAttribute("aria-pressed", "false");
       expect(supabaseMock.callsFor("rpc:toggle_vote", "rpc")).toHaveLength(2);
     });
@@ -194,7 +194,7 @@ describe("PostDetail", () => {
     it("shows an existing vote as already pressed", async () => {
       setup({ hasVoted: true });
 
-      await waitFor(() => expect(upvoteButton()).toHaveTextContent("▲ Upvoted"));
+      await waitFor(() => expect(upvoteButton()).toHaveTextContent("Upvoted"));
       expect(upvoteButton()).toHaveAttribute("aria-pressed", "true");
 
       const [call] = supabaseMock.callsFor("votes", "select");
@@ -245,7 +245,7 @@ describe("PostDetail", () => {
     it("rolls back with a matching message if removing a vote fails", async () => {
       const user = userEvent.setup();
       setup({ hasVoted: true, onToggleVote: () => fail() });
-      await waitFor(() => expect(upvoteButton()).toHaveTextContent("▲ Upvoted"));
+      await waitFor(() => expect(upvoteButton()).toHaveTextContent("Upvoted"));
 
       await user.click(upvoteButton());
 
@@ -473,7 +473,7 @@ describe("PostDetail", () => {
       expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
       // They can still upvote and comment
-      expect(screen.getByRole("button", { name: "▲ Upvote" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Upvote" })).toBeInTheDocument();
       expect(screen.getByLabelText("Leave a comment")).toBeInTheDocument();
     });
 
@@ -511,7 +511,7 @@ describe("PostDetail", () => {
       setup({ user: null });
       await screen.findByText("3 upvotes");
 
-      await user.click(screen.getByRole("button", { name: "▲ Upvote" }));
+      await user.click(screen.getByRole("button", { name: "Upvote" }));
 
       expect(screen.getByTestId("location")).toHaveTextContent("/sign-in");
       expect(supabaseMock.callsFor("rpc:toggle_vote", "rpc")).toHaveLength(0);

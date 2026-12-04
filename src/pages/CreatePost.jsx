@@ -36,43 +36,47 @@ const CreatePost = () => {
 
   return (
     <div>
-      <div className="createPostContainer">
-        <form className="createPostForm" onSubmit={handleSubmit}>
-          <label htmlFor="title" className="createLabel">
+      <div className="formCard">
+        <h1 className="formTitle">Share a spot</h1>
+        <p className="formIntro">
+          Where would you send a friend? Add the one tip that makes the trip.
+        </p>
+        <form className="formStack" onSubmit={handleSubmit}>
+          <label htmlFor="title" className="fieldLabel">
             Title
           </label>
           <input
             id="title"
-            className="createTitle"
+            className="textInput"
             type="text"
             placeholder="Title"
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           ></input>
-          <label htmlFor="content" className="createLabel">
+          <label htmlFor="content" className="fieldLabel">
             Content
           </label>
           <textarea
             id="content"
-            className="createContent"
+            className="textArea"
             placeholder="Content"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           ></textarea>
-          <label htmlFor="imageUrl" className="createLabel">
+          <label htmlFor="imageUrl" className="fieldLabel">
             Image Url
           </label>
           <input
             id="imageUrl"
-            className="createImageUrl"
+            className="textInput"
             type="url"
             placeholder="Image Url (Optional)"
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
           ></input>
-          {error && <p className="createError">{error}</p>}
-          <button className="submitPost" disabled={saving}>
+          {error && <p className="formError">{error}</p>}
+          <button className="primaryButton submitButton" disabled={saving}>
             {saving ? "Saving..." : "Create Post"}
           </button>
         </form>

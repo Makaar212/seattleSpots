@@ -50,12 +50,12 @@ test("a failed upvote rolls back and shows an error", async ({ page }) => {
   await expect(page.getByText("0 upvotes")).toBeVisible();
 
   await blockRequests(page, "rpc/toggle_vote", "POST");
-  await page.getByRole("button", { name: "▲ Upvote" }).click();
+  await page.getByRole("button", { name: "Upvote" }).click();
 
   await expect(page.getByRole("alert")).toContainText("Couldn't save your upvote.");
   await expect(page.getByText("0 upvotes")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "▲ Upvote", exact: true }),
+    page.getByRole("button", { name: "Upvote", exact: true }),
   ).toHaveAttribute("aria-pressed", "false");
 
   await page.reload();

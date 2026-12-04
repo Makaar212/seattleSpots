@@ -18,7 +18,7 @@ test("full post lifecycle: create, view, upvote, comment, edit, delete", async (
 
   // Create
   await signIn(page);
-  await page.getByRole("link", { name: "Create New Post" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Share a spot" }).click();
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("Content").fill("Line one\nLine two");
   await page
@@ -28,11 +28,14 @@ test("full post lifecycle: create, view, upvote, comment, edit, delete", async (
 
   // Back on the feed with the new post showing only title, time, upvotes
   await expect(page).toHaveURL("/");
-  const card = page.getByRole("link", { name: new RegExp(title) });
+  const card = page.locator(".postRow").filter({ hasText: title });
   await expect(card).toBeVisible();
   await expect(card).toContainText("Posted just now");
   await expect(card).toContainText("0 upvotes");
-  await expect(card).not.toContainText("Line one");
+  await expect(card).toContainText("0 comments");
+  // The feed previews the description and shows a thumbnail
+  await expect(card).toContainText("Line one");
+  await expect(card.locator("img.postRowThumb")).toBeVisible();
 
   // Detail page shows the extra info
   await card.click();
@@ -43,10 +46,10 @@ test("full post lifecycle: create, view, upvote, comment, edit, delete", async (
   await expect(page.getByText("No comments yet.")).toBeVisible();
 
   // Upvote once, and it persists after a reload
-  const upvote = page.getByRole("button", { name: /▲ Upvote/ });
+  const upvote = page.getByRole("button", { name: /Upvote/ });
   await upvote.click();
   await expect(page.getByText("1 upvotes")).toBeVisible();
-  await expect(upvote).toHaveText("▲ Upvoted");
+  await expect(upvote).toHaveText("Upvoted");
   await expect(upvote).toBeEnabled();
   await page.reload();
   await expect(page.getByText("1 upvotes")).toBeVisible();
@@ -55,7 +58,7 @@ test("full post lifecycle: create, view, upvote, comment, edit, delete", async (
   // Clicking again takes the vote back, and that persists too
   await upvote.click();
   await expect(page.getByText("0 upvotes")).toBeVisible();
-  await expect(upvote).toHaveText("▲ Upvote");
+  await expect(upvote).toHaveText("Upvote");
   await expect(upvote).toBeEnabled();
   await page.reload();
   await expect(page.getByText("0 upvotes")).toBeVisible();
@@ -106,7 +109,7 @@ test("feed can be sorted by upvotes and searched by title", async ({ page }) => 
   await expect(page.getByRole("link", { name: new RegExp(low.title) })).toBeVisible();
 
   // Newest first: low was created last, so it comes before high
-  const titles = () => page.locator(".postCardTitle").allTextContents();
+  const titles = () => page.locator(".postRowTitle").allTextContents();
   let order = await titles();
   expect(order.indexOf(low.title)).toBeLessThan(order.indexOf(high.title));
 

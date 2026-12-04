@@ -84,7 +84,7 @@ const EditPost = () => {
     return (
       <div className="feedMessage" role="alert">
         <p>Couldn't load this post. Check your connection and try again.</p>
-        <button className="retryButton" onClick={retry}>
+        <button className="secondaryButton" onClick={retry}>
           Try again
         </button>
       </div>
@@ -110,43 +110,44 @@ const EditPost = () => {
   }
 
   return (
-    <div className="createPostContainer">
-      <form className="createPostForm" onSubmit={handleSubmit}>
-        <label htmlFor="title" className="createLabel">
+    <div className="formCard">
+      <h1 className="formTitle">Edit your post</h1>
+      <form className="formStack" onSubmit={handleSubmit}>
+        <label htmlFor="title" className="fieldLabel">
           Title
         </label>
         <input
           id="title"
-          className="createTitle"
+          className="textInput"
           type="text"
           placeholder="Title"
           required
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
-        <label htmlFor="content" className="createLabel">
+        <label htmlFor="content" className="fieldLabel">
           Content
         </label>
         <textarea
           id="content"
-          className="createContent"
+          className="textArea"
           placeholder="Content"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         ></textarea>
-        <label htmlFor="imageUrl" className="createLabel">
+        <label htmlFor="imageUrl" className="fieldLabel">
           Image Url
         </label>
         <input
           id="imageUrl"
-          className="createImageUrl"
+          className="textInput"
           type="url"
           placeholder="Image Url (Optional)"
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         />
-        {error && <p className="createError">{error}</p>}
-        <button className="submitPost" disabled={saving}>
+        {error && <p className="formError">{error}</p>}
+        <button className="primaryButton submitButton" disabled={saving}>
           {saving ? "Saving..." : "Save Changes"}
         </button>
       </form>

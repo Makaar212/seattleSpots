@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { supabaseMock, TEST_USER } from "./test/supabaseMock";
@@ -21,45 +21,48 @@ const renderApp = (route = "/", { user = null } = {}) => {
 
 describe("App", () => {
   describe("header", () => {
-    it("shows the title, search, and nav links", () => {
+    it("shows the logo, search, theme toggle, and Share a spot", () => {
       renderApp();
+      const header = within(screen.getByRole("banner"));
 
-      expect(
-        screen.getByRole("heading", { name: "Seattle Spots!" }),
-      ).toBeInTheDocument();
-      expect(screen.getByLabelText("Search posts")).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
-      expect(
-        screen.getByRole("link", { name: "Create New Post" }),
-      ).toHaveAttribute("href", "/create-post");
+      expect(header.getByRole("link", { name: "Seattle Spots" })).toHaveAttribute(
+        "href",
+        "/",
+      );
+      expect(header.getByRole("searchbox", { name: "Search posts" })).toBeInTheDocument();
+      expect(header.getByRole("button", { name: /Switch to (dark|light) mode/ })).toBeInTheDocument();
+      expect(header.getByRole("link", { name: "Share a spot" })).toHaveAttribute(
+        "href",
+        "/create-post",
+      );
     });
 
-    it("shows a Sign In link when signed out", async () => {
+    it("shows a Sign in link when signed out", async () => {
       renderApp();
 
-      expect(await screen.findByRole("link", { name: "Sign In" })).toHaveAttribute(
+      expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute(
         "href",
         "/sign-in",
       );
-      expect(screen.queryByRole("button", { name: "Sign Out" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
     });
 
-    it("shows the user's email and a Sign Out button when signed in", async () => {
+    it("shows the user's email and a Sign out button when signed in", async () => {
       renderApp("/", { user: TEST_USER });
 
       expect(await screen.findByText(TEST_USER.email)).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Sign Out" })).toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: "Sign In" })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
     });
 
-    it("signs out, confirms, and switches back to the Sign In link", async () => {
+    it("signs out, confirms, and switches back to the Sign in link", async () => {
       const user = userEvent.setup();
       renderApp("/", { user: TEST_USER });
 
-      await user.click(await screen.findByRole("button", { name: "Sign Out" }));
+      await user.click(await screen.findByRole("button", { name: "Sign out" }));
 
       expect(supabaseMock.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
-      expect(await screen.findByRole("link", { name: "Sign In" })).toBeInTheDocument();
+      expect(await screen.findByRole("link", { name: "Sign in" })).toBeInTheDocument();
       expect(screen.getByRole("status")).toHaveTextContent("Signed out.");
     });
 
@@ -68,7 +71,7 @@ describe("App", () => {
       renderApp("/", { user: TEST_USER });
       supabaseMock.auth.signOut.mockResolvedValueOnce({ error: { message: "x" } });
 
-      await user.click(await screen.findByRole("button", { name: "Sign Out" }));
+      await user.click(await screen.findByRole("button", { name: "Sign out" }));
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
         "Couldn't sign out. Try again.",
@@ -78,21 +81,27 @@ describe("App", () => {
 
     it("updates when Supabase reports a sign in, e.g. from an email confirmation link", async () => {
       renderApp();
-      await screen.findByRole("link", { name: "Sign In" });
+      await screen.findByRole("link", { name: "Sign in" });
 
       supabaseMock.emitAuth("SIGNED_IN", TEST_USER);
 
       expect(await screen.findByText(TEST_USER.email)).toBeInTheDocument();
     });
 
-    it("marks the current page's nav link as active", async () => {
+    it("marks Share a spot as active on the create page", async () => {
       renderApp("/create-post", { user: TEST_USER });
+      const header = within(screen.getByRole("banner"));
 
       await screen.findByRole("button", { name: "Create Post" });
-      expect(screen.getByRole("link", { name: "Create New Post" })).toHaveClass(
-        "active",
-      );
-      expect(screen.getByRole("link", { name: "Home" })).not.toHaveClass("active");
+      expect(header.getByRole("link", { name: "Share a spot" })).toHaveClass("active");
+    });
+
+    it("marks Sign in as active on the sign in page", async () => {
+      renderApp("/sign-in");
+      const header = within(screen.getByRole("banner"));
+
+      expect(await header.findByRole("link", { name: "Sign in" })).toHaveClass("active");
+      expect(header.getByRole("link", { name: "Share a spot" })).not.toHaveClass("active");
     });
   });
 
@@ -165,7 +174,7 @@ describe("App", () => {
       await user.click(screen.getByRole("button", { name: "Most Popular" }));
       await screen.findByText("Ramen Danbo");
 
-      await user.type(screen.getByLabelText("Search posts"), "disc");
+      await user.type(screen.getByRole("searchbox", { name: "Search posts" }), "disc");
 
       expect(screen.getByText("Discovery Park")).toBeInTheDocument();
       expect(screen.queryByText("Ramen Danbo")).not.toBeInTheDocument();
@@ -175,7 +184,7 @@ describe("App", () => {
       const user = userEvent.setup();
       renderApp();
 
-      const search = screen.getByLabelText("Search posts");
+      const search = screen.getByRole("searchbox", { name: "Search posts" });
       await user.type(search, "ramen{Enter}");
 
       await waitFor(() => expect(search).toHaveValue("ramen"));

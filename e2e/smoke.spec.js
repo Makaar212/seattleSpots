@@ -19,7 +19,7 @@ test("home page loads and talks to Supabase", async ({ page }) => {
   const response = await page.goto("/");
 
   expect(response.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "Seattle Spots!" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Seattle Spots" })).toBeVisible();
 
   // Either posts or the empty message, but never the load error
   await expect(
@@ -34,7 +34,7 @@ test("deep links work on a hard refresh", async ({ page }) => {
   const response = await page.goto("/post/999999999");
 
   expect(response.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "Seattle Spots!" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Seattle Spots" })).toBeVisible();
   await expect(
     page.getByText("This post doesn't exist or was deleted."),
   ).toBeVisible({ timeout: 15_000 });

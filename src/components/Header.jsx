@@ -1,7 +1,10 @@
-import { NavLink, useNavigate } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
+import { Plus, Search } from "lucide-react";
 import { supabase } from "../client";
 import { useAuth } from "../auth/AuthContext";
 import { useNotice } from "../notice/NoticeContext";
+import BrandMark from "./BrandMark";
+import ThemeToggle from "./ThemeToggle";
 
 const Header = ({ search, onSearchChange }) => {
   const { user, loading } = useAuth();
@@ -21,44 +24,56 @@ const Header = ({ search, onSearchChange }) => {
   };
 
   return (
-    <header className="header">
-      <NavLink to="/" className="link">
-        <h1 className="title">Seattle Spots!</h1>
-      </NavLink>
+    <header className="siteHeader">
+      <div className="headerInner">
+        <Link to="/" className="brand">
+          <BrandMark />
+          <span className="brandName">Seattle Spots</span>
+        </Link>
 
-      <form className="search" onSubmit={(e) => e.preventDefault()}>
-        <input
-          className="search input"
-          placeholder="Search"
-          aria-label="Search posts"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-        ></input>
-      </form>
+        <form
+          className="headerSearch"
+          role="search"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <Search size={18} aria-hidden="true" className="headerSearchIcon" />
+          <input
+            className="headerSearchInput"
+            type="search"
+            placeholder="Search spots…"
+            aria-label="Search posts"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+          />
+        </form>
 
-      <nav className="navigation">
-        <NavLink to="/" className="link">
-          <p className="homeNav">Home</p>
-        </NavLink>
-        <NavLink to="/create-post" className="link">
-          <p className="createNav">Create New Post</p>
-        </NavLink>
-        {!loading && !user && (
-          <NavLink to="/sign-in" className="link">
-            <p className="createNav">Sign In</p>
+        <nav className="headerNav" aria-label="Main">
+          <ThemeToggle />
+          {!loading && !user && (
+            <NavLink to="/sign-in" className="navLink">
+              Sign in
+            </NavLink>
+          )}
+          {!loading && user && (
+            <>
+              <span className="accountEmail" title={user.email}>
+                {user.email}
+              </span>
+              <button
+                type="button"
+                className="navLink"
+                onClick={handleSignOut}
+              >
+                Sign out
+              </button>
+            </>
+          )}
+          <NavLink to="/create-post" className="primaryButton">
+            <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
+            Share a spot
           </NavLink>
-        )}
-        {!loading && user && (
-          <div className="accountNav">
-            <span className="accountEmail" title={user.email}>
-              {user.email}
-            </span>
-            <button className="signOutButton" onClick={handleSignOut}>
-              Sign Out
-            </button>
-          </div>
-        )}
-      </nav>
+        </nav>
+      </div>
     </header>
   );
 };

@@ -69,7 +69,7 @@ test("signed-out visitors can read but are asked to sign in to take part", async
   await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
 
   // Upvoting sends them to sign in and back to the post afterwards
-  await page.getByRole("button", { name: "▲ Upvote" }).click();
+  await page.getByRole("button", { name: "Upvote" }).click();
   await expect(page).toHaveURL("/sign-in");
   const { email, password } = testUser("B");
   await page.getByLabel("Email").fill(email);
@@ -102,7 +102,7 @@ test("only the author sees edit and delete", async ({ browser }) => {
 
   // But they can upvote and comment
   await otherPage.goto(`/post/${post.id}`);
-  await otherPage.getByRole("button", { name: "▲ Upvote" }).click();
+  await otherPage.getByRole("button", { name: "Upvote" }).click();
   await expect(otherPage.getByText("1 upvotes")).toBeVisible();
   await otherPage.getByLabel("Leave a comment").fill("Nice find");
   await otherPage.getByRole("button", { name: "Post" }).click();

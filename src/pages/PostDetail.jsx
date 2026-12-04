@@ -4,6 +4,7 @@ import { supabase } from "../client";
 import { useNotice } from "../notice/NoticeContext";
 import { useAuth } from "../auth/AuthContext";
 import timeAgo from "../utils/timeAgo";
+import { ArrowBigUp, ArrowLeft } from "lucide-react";
 
 const PostDetail = () => {
   const { id } = useParams();
@@ -189,7 +190,7 @@ const PostDetail = () => {
     return (
       <div className="feedMessage" role="alert">
         <p>Couldn't load this post. Check your connection and try again.</p>
-        <button className="retryButton" onClick={retry}>
+        <button className="secondaryButton" onClick={retry}>
           Try again
         </button>
       </div>
@@ -208,44 +209,51 @@ const PostDetail = () => {
   const isAuthor = Boolean(user && post.user_id && user.id === post.user_id);
 
   return (
-    <div className="postDetail">
+    <article className="postPage">
+      <Link to="/" className="backLink">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to the feed
+      </Link>
+
       <p className="detailTime">Posted {timeAgo(post.created_at)}</p>
-      <h2 className="detailTitle">{post.title}</h2>
-      {post.description && (
-        <p className="detailDescription">{post.description}</p>
-      )}
+      <h1 className="detailTitle">{post.title}</h1>
       {post.imageurl && (
         <img className="detailImage" src={post.imageurl} alt={post.title} />
       )}
-      <div className="upvoteRow">
+      {post.description && (
+        <p className="detailDescription">{post.description}</p>
+      )}
+
+      <div className="detailActions">
         <button
           className={`upvoteButton ${hasVoted ? "voted" : ""}`}
           aria-pressed={hasVoted}
           onClick={handleVote}
           disabled={voting}
         >
-          {hasVoted ? "▲ Upvoted" : "▲ Upvote"}
+          <ArrowBigUp size={18} aria-hidden="true" />
+          {hasVoted ? "Upvoted" : "Upvote"}
         </button>
         <p className="detailUpvotes">{post.upvotes ?? 0} upvotes</p>
+
+        {isAuthor && (
+          <div className="postActions">
+            <Link to={`/edit/${post.id}`} className="secondaryButton">
+              Edit
+            </Link>
+            <button
+              className="dangerButton"
+              onClick={handleDelete}
+              disabled={deleting}
+            >
+              {deleting ? "Deleting..." : "Delete"}
+            </button>
+          </div>
+        )}
       </div>
 
-      {isAuthor && (
-        <div className="postActions">
-          <Link to={`/edit/${post.id}`} className="editLink">
-            Edit
-          </Link>
-          <button
-            className="deleteButton"
-            onClick={handleDelete}
-            disabled={deleting}
-          >
-            {deleting ? "Deleting..." : "Delete"}
-          </button>
-        </div>
-      )}
-
       <section className="commentsSection">
-        <h3 className="commentsHeading">Comments</h3>
+        <h2 className="commentsHeading">Comments</h2>
         {commentsError && (
           <p className="noComments" role="alert">
             Couldn't load comments.
@@ -278,19 +286,19 @@ const PostDetail = () => {
             </label>
             <input
               id="comment"
-              className="commentInput"
+              className="textInput"
               type="text"
-              placeholder="Leave a comment..."
+              placeholder="Add a comment…"
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
             />
-            <button className="commentSubmit" disabled={postingComment}>
+            <button className="primaryButton" disabled={postingComment}>
               {postingComment ? "Posting..." : "Post"}
             </button>
           </form>
         )}
       </section>
-    </div>
+    </article>
   );
 };
 
