@@ -55,3 +55,16 @@ test("sign in page loads", async ({ page }) => {
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByLabel("Password")).toBeVisible();
 });
+
+test("the browser tab has the Seattle Spots icon", async ({ page, request }) => {
+  await page.goto("/");
+
+  const href = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute("href");
+  expect(href).toBe("/favicon.svg");
+
+  for (const path of ["/favicon.svg", "/favicon-32.png", "/apple-touch-icon.png"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"], path).toMatch(/image\/(svg\+xml|png)/);
+  }
+});
