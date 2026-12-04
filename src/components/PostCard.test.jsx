@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderWithRouter } from "../test/renderWithRouter";
 import PostCard from "./PostCard";
+
+// renderWithRouter wraps pages in AuthProvider, which loads the Supabase client
+vi.mock("../client", () => import("../test/supabaseMock"));
 
 const post = {
   id: 42,
