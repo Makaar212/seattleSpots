@@ -1,0 +1,13 @@
+# Never upload secrets or local-only files when deploying from the CLI.
+# .env holds the e2e test account passwords; Vercel gets the two public
+# VITE_SUPABASE_* values from its own environment variables instead.
+.env
+.env.*
+!.env.example
+plan.md
+node_modules
+dist
+coverage
+test-results
+playwright-report
+capstone.gif

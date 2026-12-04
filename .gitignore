@@ -29,3 +29,6 @@ plan.md
 test-results
 playwright-report
 coverage
+.vercel
+.env*
+!.env.example
